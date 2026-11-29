@@ -2207,22 +2207,28 @@ model-viewer.mv { --poster-color: transparent; --progress-bar-color: transparent
 .pdp-vis model-viewer.mv-pdp:active { cursor: grabbing; }
 .pdp-th .mv-poster { width: 100%; height: 100%; object-fit: contain; display: block; }
 
-/* ===== steady hover: lift with a small scale instead of sliding up =====
-   Sliding a block up on hover moves its bottom edge out from under the mouse, which un-hovers it, so it drops back and
-   re-hovers: that loop is the shaking. Growing slightly only moves the edges outward, so the mouse stays on it. */
-.card:hover, .plan:hover, .tier:hover, .rcard:hover, .pk:hover, .qa-card:hover, .qa2-sq:hover { transform: scale(1.02); }
-.plan.best:hover, .tier.pick:hover { transform: translateY(-10px) scale(1.02); }
-.ab-v.in:hover { transform: scale(1.03) rotate(-1deg); }
-.rt-card:hover { transform: scale(1.02); }
-#slabs .slab.in:hover { transform: scale(1.03); }
-.btn-ink:hover, .btn-white:hover, .plan .btn:hover, .tier .btn:hover, .sw-arr:hover, .pk-start:hover, .pdp-th:hover, .soc:hover, .flv-chips button:hover { transform: scale(1.03); }
-.sv-opt:hover { transform: none; }
-@media (max-width: 820px) { .plan.best, .plan.best:hover, .plan:hover, .tier.pick, .tier.pick:hover { transform: none; } }
-#routine .rt-card:hover { transform: none; }
-/* phones/tablets: a tap leaves things "hovered", so no hover motion there */
-@media (hover: none) {
-  .card:hover, .plan:hover, .tier:hover, .rcard:hover, .pk:hover, .qa-card:hover, .qa2-sq:hover, .ab-v.in:hover, .rt-card:hover, #slabs .slab.in:hover,
-  .btn-ink:hover, .btn-white:hover, .plan .btn:hover, .tier .btn:hover, .sw-arr:hover, .pk-start:hover, .pdp-th:hover, .soc:hover, .flv-chips button:hover { transform: none; }
-  .plan.best:hover, .tier.pick:hover { transform: translateY(-10px); }
+
+/* ===== hover lift without the shake =====
+   Same lifts as before, but driven by a .lift class (app.js) instead of :hover. With :hover, a block that slides up moves out
+   from under a mouse resting near its bottom edge, drops back, gets hovered again… = shaking. The class stays on until the
+   mouse leaves the block's original spot, so the look is identical and the loop can't happen. */
+html.lift-js .card:hover, html.lift-js .rcard:hover, html.lift-js .pk:hover, html.lift-js .qa-card:hover, html.lift-js .qa2-sq:hover,
+html.lift-js .rt-card:hover, html.lift-js .ab-v.in:hover, html.lift-js #slabs .slab.in:hover, html.lift-js .btn-ink:hover, html.lift-js .btn-white:hover,
+html.lift-js .sw-arr:hover, html.lift-js .pk-start:hover, html.lift-js .soc:hover, html.lift-js .flv-chips button:hover, html.lift-js .pdp-th:hover, html.lift-js .sv-opt:hover { transform: none; }
+html.lift-js .card.lift { transform: translateY(-4px); }
+html.lift-js .rcard.lift { transform: translateY(-3px); }
+html.lift-js .pk.lift, html.lift-js .qa-card.lift, html.lift-js .qa2-sq.lift { transform: translateY(-4px); }
+html.lift-js .rt-card.lift { transform: translateY(-4px) rotate(-.6deg); }
+html.lift-js #routine .rt-card.lift { transform: none; }
+html.lift-js .ab-v.in.lift { transform: translateY(-8px) rotate(-1.5deg); }
+html.lift-js #slabs .slab.in.lift { transform: translateY(-6px); }
+html.lift-js .btn-ink.lift, html.lift-js .btn-white.lift, html.lift-js .sw-arr.lift, html.lift-js .pk-start.lift, html.lift-js .pdp-th.lift { transform: translateY(-2px); }
+html.lift-js .soc.lift { transform: translateY(-3px); }
+html.lift-js .flv-chips button.lift, html.lift-js .sv-opt.lift { transform: translateY(-1px); }
+@media (min-width: 821px) {
+  html.lift-js .plan:hover, html.lift-js .tier:hover, html.lift-js .plan .btn:hover, html.lift-js .tier .btn:hover { transform: none; }
+  html.lift-js .plan.best:hover, html.lift-js .tier.pick:hover { transform: translateY(-10px); }
+  html.lift-js .plan.lift, html.lift-js .tier.lift { transform: translateY(-4px); }
+  html.lift-js .plan.best.lift, html.lift-js .tier.pick.lift { transform: translateY(-14px); }
+  html.lift-js .plan .btn.lift, html.lift-js .tier .btn.lift { transform: translateY(-2px); }
 }
-@media (hover: none) and (max-width: 820px) { .plan.best:hover, .tier.pick:hover { transform: none; } }

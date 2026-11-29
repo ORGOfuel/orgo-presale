@@ -239,11 +239,10 @@ function storyCalc() {
   if (seg < 3) { flip = smooth(.55, 1, t); if (t > .775) idx = seg + 1; }
   setStoryFlavor(idx);
   if (reduce) { target = { ry: 0, rx: 0, y: 0, s: 1, p: 0 }; return; }
-  // smooth turn only: no rocking, nodding or size pulsing (those read as shaking while scrolling)
-  target.ry = seg * 360 + flip * 360 - 12;
-  target.rx = 0;
-  target.y = Math.sin(t * Math.PI) * -8;
-  target.s = 1;
+  target.ry = seg * 360 + flip * 360 + Math.sin(t * Math.PI) * (seg < 3 ? -18 : 14) - 12;
+  target.rx = Math.sin(p * Math.PI * 4) * 6;
+  target.y = Math.sin(t * Math.PI) * -18;
+  target.s = 1 - Math.sin(flip * Math.PI) * .08;
   // hero fan collapse
   const hp = Math.min(1, Math.max(0, scrollY / (VH * .9)));
   fan.style.setProperty('--hp', hp.toFixed(3));
@@ -255,11 +254,12 @@ function tick(now) {
   const dt = Math.min(64, now - (lastT || now)); lastT = now;
   if ($('[data-page="home"]').hidden) return;
   // same easing at any frame rate, so a slow frame doesn't turn into a jump
-  const a = 1 - Math.pow(1 - .12, dt / 16.67 || 1);
-  for (const k in cur) { cur[k] += (target[k] - cur[k]) * a; if (Math.abs(target[k] - cur[k]) < .005) cur[k] = target[k]; }
-  const spT = `translate3d(0,${cur.y.toFixed(1)}px,0)`;
+  // same easing as the original (.14 per 60fps frame), measured in time so a late frame doesn't turn into a jump
+  const a = 1 - Math.pow(1 - .14, dt / 16.67 || 1);
+  for (const k in cur) cur[k] += (target[k] - cur[k]) * a;
+  const spT = `translateY(${cur.y.toFixed(2)}px) scale(${cur.s.toFixed(4)})`;
   if (spT !== lastSp) { sp.style.transform = spT; lastSp = spT; }
-  const orbit = `${(-cur.ry).toFixed(1)}deg ${(82 - cur.rx).toFixed(1)}deg auto`;
+  const orbit = `${(-cur.ry).toFixed(2)}deg ${(82 - cur.rx).toFixed(2)}deg auto`;
   // flip into the next flavour: each scroll step turns the pouch a full 360deg; the swap happens when it is edge-on (270deg), so the new front turns into view
   const fi = reduce ? shown : Math.min(3, Math.max(0, Math.floor((cur.ry + 90) / 360)));
   if (fi !== mvOn && fi >= 0) { mvOn = fi; lastOrbit = ''; }
@@ -288,6 +288,30 @@ $$('[data-pkstart]').forEach(b => b.addEventListener('click', () => { addLine({ 
 renderPacks();
 /* banner photo: real image now (floating pouches removed) */
 $$('[data-setsize]').forEach(b => b.addEventListener('click', () => { shopSize = +b.dataset.setsize; renderShop(); }));
+
+/* ---------- hover lift without the shake (see the .lift rules at the end of site.css) ----------
+   A block gets .lift when the mouse comes onto it and keeps it until the mouse leaves the spot the block had BEFORE it
+   lifted, so a mouse resting near the bottom edge can't make it bob up and down. */
+{
+  const LIFT = '.card, .plan, .tier, .rcard, .pk, .qa-card, .qa2-sq, .rt-card, .ab-v, #slabs .slab, .btn-ink, .btn-white, .plan .btn, .tier .btn, .sw-arr, .pk-start, .soc, .flv-chips button, .pdp-th, .sv-opt';
+  document.documentElement.classList.add('lift-js');
+  const on = new Map();   // element -> its rect (page coordinates) before lifting
+  let mx = -1, my = -1;
+  const inside = (r, x, y) => x >= r.l - 1 && x <= r.r + 1 && y + scrollY >= r.t - 1 && y + scrollY <= r.b + 1;
+  const check = () => on.forEach((r, el) => { if (!el.isConnected || (!el.matches(':hover') && !inside(r, mx, my))) { el.classList.remove('lift'); on.delete(el); } });
+  addEventListener('pointerover', e => {
+    if (e.pointerType === 'touch') return;
+    for (let el = e.target.closest && e.target.closest(LIFT); el; el = el.parentElement && el.parentElement.closest(LIFT)) {
+      if (on.has(el)) continue;
+      const b = el.getBoundingClientRect();
+      on.set(el, { l: b.left, r: b.right, t: b.top + scrollY, b: b.bottom + scrollY });
+      el.classList.add('lift');
+    }
+  }, { passive: true });
+  addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; if (on.size) check(); }, { passive: true });
+  addEventListener('pointerout', e => { if (!e.relatedTarget) { mx = my = -1; } if (on.size) check(); }, { passive: true });
+  addEventListener('scroll', () => { if (on.size) check(); }, { passive: true });
+}
 
 /* ---------- tilt helper ---------- */
 function tilt(area, el, amt = 22) {
