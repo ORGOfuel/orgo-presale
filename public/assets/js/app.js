@@ -253,18 +253,20 @@ function tick(now) {
   requestAnimationFrame(tick);
   const dt = Math.min(64, now - (lastT || now)); lastT = now;
   if ($('[data-page="home"]').hidden) return;
-  // same easing at any frame rate, so a slow frame doesn't turn into a jump
   // same easing as the original (.14 per 60fps frame), measured in time so a late frame doesn't turn into a jump
   const a = 1 - Math.pow(1 - .14, dt / 16.67 || 1);
   for (const k in cur) cur[k] += (target[k] - cur[k]) * a;
   const spT = `translateY(${cur.y.toFixed(2)}px) scale(${cur.s.toFixed(4)})`;
   if (spT !== lastSp) { sp.style.transform = spT; lastSp = spT; }
   const orbit = `${(-cur.ry).toFixed(2)}deg ${(82 - cur.rx).toFixed(2)}deg auto`;
-  // flip into the next flavour: each scroll step turns the pouch a full 360deg; the swap happens when it is edge-on (270deg), so the new front turns into view
-  const fi = reduce ? shown : Math.min(3, Math.max(0, Math.floor((cur.ry + 90) / 360)));
-  if (fi !== mvOn && fi >= 0) { mvOn = fi; lastOrbit = ''; }
-  // only the pouch on screen is turned (and re-rendered); turning all four every frame made the page stutter
-  if (orbit !== lastOrbit) { const m = spMV[mvOn]; if (m) { m.cameraOrbit = orbit; m.jumpCameraToGoal && m.jumpCameraToGoal(); } lastOrbit = orbit; }
+  // flip into the next flavour: each scroll step turns the pouch a full 360deg; the swap happens when it is edge-on (270deg), so the new front turns into view.
+  // The swap waits until the pouch is a few degrees past edge-on, so small back-and-forth trackpad movements right at that point
+  // can't flick between two pouches every frame (that flicker was the glitch in the screen recording).
+  const pos = (cur.ry + 90) / 360, want = reduce ? shown : Math.min(3, Math.max(0, Math.floor(pos)));
+  if (want !== mvOn && want >= 0 && (reduce || Math.abs(pos - Math.round(pos)) * 360 > 5)) mvOn = want;
+  // the pouch on screen and the ones on either side of it always hold the current angle, so whichever is swapped in
+  // is already drawn at the right pose (a pouch left at an old angle flashed for a frame when it was swapped in)
+  if (orbit !== lastOrbit) { for (let k = mvOn - 1; k <= mvOn + 1; k++) { const m = spMV[k]; if (m && m._o !== orbit) { m.cameraOrbit = orbit; m.jumpCameraToGoal && m.jumpCameraToGoal(); m._o = orbit; } } lastOrbit = orbit; }
   spMV.forEach((m, k) => { const on = k === mvOn; if (m.classList.contains('on') !== on) m.classList.toggle('on', on); });
   const sw = innerWidth <= 820 ? .6 : 1;
   ghosts.forEach((g, k) => { const n = k + 1; const a = cur.p * Math.PI * 2 + n * .5;
@@ -296,11 +298,18 @@ $$('[data-setsize]').forEach(b => b.addEventListener('click', () => { shopSize =
   const LIFT = '.card, .plan, .tier, .rcard, .pk, .qa-card, .qa2-sq, .rt-card, .ab-v, #slabs .slab, .btn-ink, .btn-white, .plan .btn, .tier .btn, .sw-arr, .pk-start, .soc, .flv-chips button, .pdp-th, .sv-opt';
   document.documentElement.classList.add('lift-js');
   const on = new Map();   // element -> its rect (page coordinates) before lifting
-  let mx = -1, my = -1;
-  const inside = (r, x, y) => x >= r.l - 1 && x <= r.r + 1 && y + scrollY >= r.t - 1 && y + scrollY <= r.b + 1;
-  const check = () => on.forEach((r, el) => { if (!el.isConnected || (!el.matches(':hover') && !inside(r, mx, my))) { el.classList.remove('lift'); on.delete(el); } });
+  let mx = -1e4, my = -1e4;
+  const hit = (l, r, t, b) => mx >= l - 1 && mx <= r + 1 && my >= t - 1 && my <= b + 1;
+  // keep the lift while the mouse is over the block's original spot OR over where it is now; only geometry decides,
+  // so hover events the browser fires while the block is moving can't drop it and re-lift it
+  const check = () => on.forEach((r, el) => {
+    const c = el.getBoundingClientRect();
+    if (el.isConnected && (hit(r.l, r.r, r.t - scrollY, r.b - scrollY) || hit(c.left, c.right, c.top, c.bottom))) return;
+    el.classList.remove('lift'); on.delete(el);
+  });
+  const at = e => { mx = e.clientX; my = e.clientY; };
   addEventListener('pointerover', e => {
-    if (e.pointerType === 'touch') return;
+    if (e.pointerType === 'touch') return; at(e);
     for (let el = e.target.closest && e.target.closest(LIFT); el; el = el.parentElement && el.parentElement.closest(LIFT)) {
       if (on.has(el)) continue;
       const b = el.getBoundingClientRect();
@@ -308,8 +317,9 @@ $$('[data-setsize]').forEach(b => b.addEventListener('click', () => { shopSize =
       el.classList.add('lift');
     }
   }, { passive: true });
-  addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; if (on.size) check(); }, { passive: true });
-  addEventListener('pointerout', e => { if (!e.relatedTarget) { mx = my = -1; } if (on.size) check(); }, { passive: true });
+  addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; at(e); if (on.size) check(); }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', () => { mx = my = -1e4; check(); });
+  addEventListener('blur', () => { mx = my = -1e4; check(); });
   addEventListener('scroll', () => { if (on.size) check(); }, { passive: true });
 }
 
