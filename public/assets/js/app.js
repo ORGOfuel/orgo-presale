@@ -248,31 +248,18 @@ function storyCalc() {
   fan.style.setProperty('--hp', hp.toFixed(3));
   target.p = p;
 }
-let lastT = 0, lastOrbit = '', lastSp = '';
-function tick(now) {
-  requestAnimationFrame(tick);
-  const dt = Math.min(64, now - (lastT || now)); lastT = now;
-  if ($('[data-page="home"]').hidden) return;
-  // same easing as the original (.14 per 60fps frame), measured in time so a late frame doesn't turn into a jump
-  const a = 1 - Math.pow(1 - .14, dt / 16.67 || 1);
-  for (const k in cur) cur[k] += (target[k] - cur[k]) * a;
-  const spT = `translateY(${cur.y.toFixed(2)}px) scale(${cur.s.toFixed(4)})`;
-  if (spT !== lastSp) { sp.style.transform = spT; lastSp = spT; }
+function tick() {
+  for (const k in cur) cur[k] += (target[k] - cur[k]) * .14;
+  sp.style.transform = `translateY(${cur.y}px) scale(${cur.s})`;
   const orbit = `${(-cur.ry).toFixed(2)}deg ${(82 - cur.rx).toFixed(2)}deg auto`;
-  // flip into the next flavour: each scroll step turns the pouch a full 360deg; the swap happens when it is edge-on (270deg), so the new front turns into view.
-  // The swap waits until the pouch is a few degrees past edge-on, so small back-and-forth trackpad movements right at that point
-  // can't flick between two pouches every frame (that flicker was the glitch in the screen recording).
-  const pos = (cur.ry + 90) / 360, want = reduce ? shown : Math.min(3, Math.max(0, Math.floor(pos)));
-  if (want !== mvOn && want >= 0 && (reduce || Math.abs(pos - Math.round(pos)) * 360 > 5)) mvOn = want;
-  // the pouch on screen and the ones on either side of it always hold the current angle, so whichever is swapped in
-  // is already drawn at the right pose (a pouch left at an old angle flashed for a frame when it was swapped in)
-  // (only near a swap: the rest of the time just the visible pouch is drawn, which keeps Safari from lagging)
-  const nearSwap = Math.abs(pos - Math.round(pos)) * 360 < 45;
-  if (orbit !== lastOrbit) { for (let k = nearSwap ? mvOn - 1 : mvOn; k <= (nearSwap ? mvOn + 1 : mvOn); k++) { const m = spMV[k]; if (m && m._o !== orbit) { m.cameraOrbit = orbit; m.jumpCameraToGoal && m.jumpCameraToGoal(); m._o = orbit; } } lastOrbit = orbit; }
-  spMV.forEach((m, k) => { const on = k === mvOn; if (m.classList.contains('on') !== on) m.classList.toggle('on', on); });
+  spMV.forEach(m => { if (m.cameraOrbit !== orbit) { m.cameraOrbit = orbit; m.jumpCameraToGoal && m.jumpCameraToGoal(); } });
+  // flip into the next flavour: each scroll step turns the pouch a full 360deg; the swap happens when it is edge-on (270deg), so the new front turns into view
+  const fi = reduce ? shown : Math.min(3, Math.max(0, Math.floor((cur.ry + 90) / 360)));
+  if (fi !== mvOn && fi >= 0) { mvOn = fi; spMV.forEach((m, k) => m.classList.toggle('on', k === fi)); }
   const sw = innerWidth <= 820 ? .6 : 1;
   ghosts.forEach((g, k) => { const n = k + 1; const a = cur.p * Math.PI * 2 + n * .5;
     g.style.transform = `translate(-50%,-50%) translateX(${(-n * 46 + Math.sin(a) * 14) * sw}px) translateY(${(n * 30 + cur.y * .5) * sw}px) translateZ(${-n * 90}px) rotateY(${cur.ry * .35 - n * 10 - 20}deg) rotateZ(${n * 3 - 6}deg)`; });
+  requestAnimationFrame(tick);
 }
 requestAnimationFrame(tick);
 
@@ -292,38 +279,6 @@ $$('[data-pkstart]').forEach(b => b.addEventListener('click', () => { addLine({ 
 renderPacks();
 /* banner photo: real image now (floating pouches removed) */
 $$('[data-setsize]').forEach(b => b.addEventListener('click', () => { shopSize = +b.dataset.setsize; renderShop(); }));
-
-/* ---------- hover lift without the shake (see the .lift rules at the end of site.css) ----------
-   A block gets .lift when the mouse comes onto it and keeps it until the mouse leaves the spot the block had BEFORE it
-   lifted, so a mouse resting near the bottom edge can't make it bob up and down. */
-{
-  const LIFT = '.card, .plan, .tier, .rcard, .pk, .qa-card, .qa2-sq, .rt-card, .ab-v, #slabs .slab, .btn-ink, .btn-white, .plan .btn, .tier .btn, .sw-arr, .pk-start, .soc, .flv-chips button, .pdp-th, .sv-opt';
-  document.documentElement.classList.add('lift-js');
-  const on = new Map();   // element -> its rect (page coordinates) before lifting
-  let mx = -1e4, my = -1e4;
-  const hit = (l, r, t, b) => mx >= l - 1 && mx <= r + 1 && my >= t - 1 && my <= b + 1;
-  // keep the lift while the mouse is over the block's original spot OR over where it is now; only geometry decides,
-  // so hover events the browser fires while the block is moving can't drop it and re-lift it
-  const check = () => on.forEach((r, el) => {
-    const c = el.getBoundingClientRect();
-    if (el.isConnected && (hit(r.l, r.r, r.t - scrollY, r.b - scrollY) || hit(c.left, c.right, c.top, c.bottom))) return;
-    el.classList.remove('lift'); on.delete(el);
-  });
-  const at = e => { mx = e.clientX; my = e.clientY; };
-  addEventListener('pointerover', e => {
-    if (e.pointerType === 'touch') return; at(e);
-    for (let el = e.target.closest && e.target.closest(LIFT); el; el = el.parentElement && el.parentElement.closest(LIFT)) {
-      if (on.has(el)) continue;
-      const b = el.getBoundingClientRect();
-      on.set(el, { l: b.left, r: b.right, t: b.top + scrollY, b: b.bottom + scrollY });
-      el.classList.add('lift');
-    }
-  }, { passive: true });
-  addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; at(e); if (on.size) check(); }, { passive: true });
-  document.documentElement.addEventListener('pointerleave', () => { mx = my = -1e4; check(); });
-  addEventListener('blur', () => { mx = my = -1e4; check(); });
-  addEventListener('scroll', () => { if (on.size) check(); }, { passive: true });
-}
 
 /* ---------- tilt helper ---------- */
 function tilt(area, el, amt = 22) {
