@@ -176,7 +176,7 @@ function buildAbout() {
   }
   const els = $$('[data-page="about"] .ab-reveal, #abStats');
   if (reduce || !('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('in')); countUp(true); return; }
-  abIO = abIO || new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; e.target.classList.add('in'); if (e.target.id === 'abStats') countUp(); abIO.unobserve(e.target); }), { threshold: .2 });
+  abIO = abIO || new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; e.target.classList.add('in'); setTimeout(() => e.target.classList.add('done'), 1200); if (e.target.id === 'abStats') countUp(); abIO.unobserve(e.target); }), { threshold: .2 });
   els.forEach(e => { if (!e.classList.contains('in')) abIO.observe(e); });
   $('.ab-hero').classList.remove('go'); requestAnimationFrame(() => requestAnimationFrame(() => $('.ab-hero').classList.add('go')));
 }
@@ -202,6 +202,18 @@ $('#storyPouch').outerHTML = `<div id="storyPouch" class="mv-story">${SF.map((f,
 const sp = $('#storyPouch');
 const spMV = $$('model-viewer', sp);
 const spWrap = $('#spWrap');
+// Safari draws the 3D pouch a frame after it moves the box around it, so moving the box (bob + size pulse) while the pouch
+// turns made it tremble. The same bob and pulse are now done by the 3D camera, inside the same drawing as the turn.
+const camBase = m => { try { const t = m.getCameraTarget(), o = m.getCameraOrbit(), f = m.getFieldOfView(); if (!(o.radius > 0) || !(f > 0)) return;
+  m._cam = { x: t.x, y: t.y, z: t.z, r: o.radius, fov: f };
+  m.fieldOfView = `${f}deg`; m.setAttribute('max-field-of-view', `${Math.max(45, f + 15)}deg`); m._o = ''; } catch (e) {} };
+spMV.forEach(m => { if (m.loaded) camBase(m); else m.addEventListener('load', () => camBase(m), { once: true }); });
+let camW = innerWidth;
+addEventListener('resize', () => { if (innerWidth === camW) return; camW = innerWidth; spMV.forEach(m => { if (!m._cam) return; m._cam = null; m._o = '';
+  m.removeAttribute('max-field-of-view'); m.fieldOfView = 'auto'; m.cameraTarget = 'auto auto auto'; m.cameraOrbit = m.cameraOrbit.replace(/\S+$/, 'auto');
+  m.jumpCameraToGoal && m.jumpCameraToGoal(); setTimeout(() => camBase(m), 80); }); });
+let storyOn = true;
+new IntersectionObserver(es => { storyOn = es[0].isIntersecting; }, { rootMargin: '200px 0px' }).observe(document.getElementById('story'));
 { const showStory = () => spWrap.classList.add('mv-ready');
   if (spMV[0].loaded) showStory(); else spMV[0].addEventListener('load', showStory, { once: true });
   setTimeout(showStory, 6000); }
@@ -248,18 +260,30 @@ function storyCalc() {
   fan.style.setProperty('--hp', hp.toFixed(3));
   target.p = p;
 }
+let lastSp = '';
 function tick() {
+  requestAnimationFrame(tick);
+  if ($('[data-page="home"]').hidden || !storyOn) return;   // nothing to animate while it's off screen (keeps the rest of the page smooth)
   for (const k in cur) cur[k] += (target[k] - cur[k]) * .14;
-  sp.style.transform = `translateY(${cur.y}px) scale(${cur.s})`;
-  const orbit = `${(-cur.ry).toFixed(2)}deg ${(82 - cur.rx).toFixed(2)}deg auto`;
-  spMV.forEach(m => { if (m.cameraOrbit !== orbit) { m.cameraOrbit = orbit; m.jumpCameraToGoal && m.jumpCameraToGoal(); } });
-  // flip into the next flavour: each scroll step turns the pouch a full 360deg; the swap happens when it is edge-on (270deg), so the new front turns into view
-  const fi = reduce ? shown : Math.min(3, Math.max(0, Math.floor((cur.ry + 90) / 360)));
-  if (fi !== mvOn && fi >= 0) { mvOn = fi; spMV.forEach((m, k) => m.classList.toggle('on', k === fi)); }
+  const camReady = spMV.every(m => m._cam);
+  const spT = camReady ? 'none' : `translateY(${cur.y}px) scale(${cur.s})`;
+  if (spT !== lastSp) { sp.style.transform = spT; lastSp = spT; }
+  const key = `${(-cur.ry).toFixed(2)}|${(82 - cur.rx).toFixed(2)}|${cur.y.toFixed(2)}|${cur.s.toFixed(4)}`;
+  spMV.forEach(m => { if (m._o === key) return; m._o = key; const c = m._cam;
+    m.cameraOrbit = `${(-cur.ry).toFixed(2)}deg ${(82 - cur.rx).toFixed(2)}deg ${c ? c.r + 'm' : 'auto'}`;
+    if (c) {   // same picture as translateY(y) scale(s) on the box: narrower lens = bigger pouch; moving the aim point = moving the pouch
+      const h = m.clientHeight || 1, mpp = 2 * c.r * Math.tan(c.fov * Math.PI / 360) / h;
+      m.fieldOfView = `${(2 * Math.atan(Math.tan(c.fov * Math.PI / 360) / cur.s) * 180 / Math.PI).toFixed(3)}deg`;
+      m.cameraTarget = `${c.x}m ${(c.y + cur.y * mpp / cur.s).toFixed(5)}m ${c.z}m`;
+    }
+    m.jumpCameraToGoal && m.jumpCameraToGoal(); });
+  // flip into the next flavour: each scroll step turns the pouch a full 360deg; the swap happens when it is edge-on (270deg), so the new front turns into view.
+  // It waits until the pouch is a few degrees past edge-on, so tiny back-and-forth trackpad movements can't flick between two pouches.
+  const pos = (cur.ry + 90) / 360, fi = reduce ? shown : Math.min(3, Math.max(0, Math.floor(pos)));
+  if (fi !== mvOn && fi >= 0 && (reduce || Math.abs(pos - Math.round(pos)) * 360 > 5)) { mvOn = fi; spMV.forEach((m, k) => m.classList.toggle('on', k === fi)); }
   const sw = innerWidth <= 820 ? .6 : 1;
   ghosts.forEach((g, k) => { const n = k + 1; const a = cur.p * Math.PI * 2 + n * .5;
     g.style.transform = `translate(-50%,-50%) translateX(${(-n * 46 + Math.sin(a) * 14) * sw}px) translateY(${(n * 30 + cur.y * .5) * sw}px) translateZ(${-n * 90}px) rotateY(${cur.ry * .35 - n * 10 - 20}deg) rotateZ(${n * 3 - 6}deg)`; });
-  requestAnimationFrame(tick);
 }
 requestAnimationFrame(tick);
 
@@ -279,6 +303,36 @@ $$('[data-pkstart]').forEach(b => b.addEventListener('click', () => { addLine({ 
 renderPacks();
 /* banner photo: real image now (floating pouches removed) */
 $$('[data-setsize]').forEach(b => b.addEventListener('click', () => { shopSize = +b.dataset.setsize; renderShop(); }));
+
+/* ---------- hover lift without the shake (see the .lift rules in site.css) ----------
+   A block gets .lift when the mouse comes onto it and keeps it until the mouse is off both the spot it had before lifting
+   and where it is now, so a mouse resting near its bottom edge can't make it bob up and down. */
+{
+  const LIFT = '.card, .plan, .tier, .rcard, .pk, .qa-card, .qa2-sq, .rt-card, .ab-v, #slabs .slab, .btn-ink, .btn-white, .plan .btn, .tier .btn, .sw-arr, .pk-start, .soc, .flv-chips button, .pdp-th, .sv-opt';
+  document.documentElement.classList.add('lift-js');
+  const on = new Map();   // element -> its rect (page coordinates) before lifting
+  let mx = -1e4, my = -1e4;
+  const hit = (l, r, t, b) => mx >= l - 1 && mx <= r + 1 && my >= t - 1 && my <= b + 1;
+  const check = () => on.forEach((r, el) => {
+    const c = el.getBoundingClientRect();
+    if (el.isConnected && (hit(r.l, r.r, r.t - scrollY, r.b - scrollY) || hit(c.left, c.right, c.top, c.bottom))) return;
+    el.classList.remove('lift'); on.delete(el);
+  });
+  const at = e => { mx = e.clientX; my = e.clientY; };
+  addEventListener('pointerover', e => {
+    if (e.pointerType === 'touch') return; at(e);
+    for (let el = e.target.closest && e.target.closest(LIFT); el; el = el.parentElement && el.parentElement.closest(LIFT)) {
+      if (on.has(el)) continue;
+      const b = el.getBoundingClientRect();
+      on.set(el, { l: b.left, r: b.right, t: b.top + scrollY, b: b.bottom + scrollY });
+      el.classList.add('lift');
+    }
+  }, { passive: true });
+  addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; at(e); if (on.size) check(); }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', () => { mx = my = -1e4; check(); });
+  addEventListener('blur', () => { mx = my = -1e4; check(); });
+  addEventListener('scroll', () => { if (on.size) check(); }, { passive: true });
+}
 
 /* ---------- tilt helper ---------- */
 function tilt(area, el, amt = 22) {

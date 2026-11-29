@@ -2206,3 +2206,40 @@ model-viewer.mv { --poster-color: transparent; --progress-bar-color: transparent
 .pdp-vis model-viewer.mv-pdp { width: 100%; height: 72%; cursor: grab; }
 .pdp-vis model-viewer.mv-pdp:active { cursor: grabbing; }
 .pdp-th .mv-poster { width: 100%; height: 100%; object-fit: contain; display: block; }
+
+/* ===== hover lift without the shake =====
+   Same lifts as before, but driven by a .lift class (app.js) instead of :hover. With :hover, a block that slides up moves out
+   from under a mouse resting near its bottom edge, drops back, gets hovered again… = shaking. The class stays on until the
+   mouse leaves the block's original spot, so the look is identical and the loop can't happen. */
+html.lift-js .card:hover, html.lift-js .rcard:hover, html.lift-js .pk:hover, html.lift-js .qa-card:hover, html.lift-js .qa2-sq:hover,
+html.lift-js .rt-card:hover, html.lift-js .ab-v.in:hover, html.lift-js #slabs .slab.in:hover, html.lift-js .btn-ink:hover, html.lift-js .btn-white:hover,
+html.lift-js .sw-arr:hover, html.lift-js .pk-start:hover, html.lift-js .soc:hover, html.lift-js .flv-chips button:hover, html.lift-js .pdp-th:hover, html.lift-js .sv-opt:hover { transform: none; }
+html.lift-js .card.lift { transform: translateY(-4px); }
+html.lift-js .rcard.lift { transform: translateY(-3px); }
+html.lift-js .pk.lift, html.lift-js .qa-card.lift, html.lift-js .qa2-sq.lift { transform: translateY(-4px); }
+html.lift-js .rt-card.lift { transform: translateY(-4px) rotate(-.6deg); }
+html.lift-js #routine .rt-card.lift { transform: none; }
+html.lift-js .ab-v.in.lift { transform: translateY(-8px) rotate(-1.5deg); }
+html.lift-js #slabs .slab.in.lift { transform: translateY(-6px); }
+html.lift-js .btn-ink.lift, html.lift-js .btn-white.lift, html.lift-js .sw-arr.lift, html.lift-js .pk-start.lift, html.lift-js .pdp-th.lift { transform: translateY(-2px); }
+html.lift-js .soc.lift { transform: translateY(-3px); }
+html.lift-js .flv-chips button.lift, html.lift-js .sv-opt.lift { transform: translateY(-1px); }
+@media (min-width: 821px) {
+  html.lift-js .plan:hover, html.lift-js .tier:hover, html.lift-js .plan .btn:hover, html.lift-js .tier .btn:hover { transform: none; }
+  html.lift-js .plan.best:hover, html.lift-js .tier.pick:hover { transform: translateY(-10px); }
+  html.lift-js .plan.lift, html.lift-js .tier.lift { transform: translateY(-4px); }
+  html.lift-js .plan.best.lift, html.lift-js .tier.pick.lift { transform: translateY(-14px); }
+  html.lift-js .plan .btn.lift, html.lift-js .tier .btn.lift { transform: translateY(-2px); }
+}
+
+/* ===== Safari: no shaking on hover =====
+   Safari moves a block's drawing surface to whole pixels every frame. A shadow that grows during the hover changes that
+   surface's size every frame, so the block jittered 1-3px. The shadows now keep their size and only fade in (same end look). */
+.card { box-shadow: 0 24px 50px -28px rgba(13,16,32,0); }
+.ab-v { box-shadow: 0 30px 50px -28px rgba(13,16,32,0); }
+.plan:not(.best), .tier:not(.pick) { box-shadow: 0 24px 50px -34px rgba(36,46,78,.4), 0 34px 60px -34px rgba(36,46,78,0); }
+.plan:not(.best):hover, .tier:not(.pick):hover { box-shadow: 0 24px 50px -34px rgba(36,46,78,0), 0 34px 60px -34px rgba(36,46,78,.45); }
+#slabs .slab { box-shadow: 0 14px 30px -24px rgba(13,16,32,.35), 0 20px 36px -24px rgba(13,16,32,0); }
+#slabs .slab.in:hover { box-shadow: 0 14px 30px -24px rgba(13,16,32,0), 0 20px 36px -24px rgba(13,16,32,.4); }
+/* the 2nd/3rd About blocks fade in one after another; that delay is only for the fade-in, so hover follows the mouse right away */
+.ab-reveal.done { transition-delay: 0s !important; }
