@@ -239,27 +239,36 @@ function storyCalc() {
   if (seg < 3) { flip = smooth(.55, 1, t); if (t > .775) idx = seg + 1; }
   setStoryFlavor(idx);
   if (reduce) { target = { ry: 0, rx: 0, y: 0, s: 1, p: 0 }; return; }
-  target.ry = seg * 360 + flip * 360 + Math.sin(t * Math.PI) * (seg < 3 ? -18 : 14) - 12;
-  target.rx = Math.sin(p * Math.PI * 4) * 6;
-  target.y = Math.sin(t * Math.PI) * -18;
-  target.s = 1 - Math.sin(flip * Math.PI) * .08;
+  // smooth turn only: no rocking, nodding or size pulsing (those read as shaking while scrolling)
+  target.ry = seg * 360 + flip * 360 - 12;
+  target.rx = 0;
+  target.y = Math.sin(t * Math.PI) * -8;
+  target.s = 1;
   // hero fan collapse
   const hp = Math.min(1, Math.max(0, scrollY / (VH * .9)));
   fan.style.setProperty('--hp', hp.toFixed(3));
   target.p = p;
 }
-function tick() {
-  for (const k in cur) cur[k] += (target[k] - cur[k]) * .14;
-  sp.style.transform = `translateY(${cur.y}px) scale(${cur.s})`;
-  const orbit = `${(-cur.ry).toFixed(2)}deg ${(82 - cur.rx).toFixed(2)}deg auto`;
-  spMV.forEach(m => { if (m.cameraOrbit !== orbit) { m.cameraOrbit = orbit; m.jumpCameraToGoal && m.jumpCameraToGoal(); } });
+let lastT = 0, lastOrbit = '', lastSp = '';
+function tick(now) {
+  requestAnimationFrame(tick);
+  const dt = Math.min(64, now - (lastT || now)); lastT = now;
+  if ($('[data-page="home"]').hidden) return;
+  // same easing at any frame rate, so a slow frame doesn't turn into a jump
+  const a = 1 - Math.pow(1 - .12, dt / 16.67 || 1);
+  for (const k in cur) { cur[k] += (target[k] - cur[k]) * a; if (Math.abs(target[k] - cur[k]) < .005) cur[k] = target[k]; }
+  const spT = `translate3d(0,${cur.y.toFixed(1)}px,0)`;
+  if (spT !== lastSp) { sp.style.transform = spT; lastSp = spT; }
+  const orbit = `${(-cur.ry).toFixed(1)}deg ${(82 - cur.rx).toFixed(1)}deg auto`;
   // flip into the next flavour: each scroll step turns the pouch a full 360deg; the swap happens when it is edge-on (270deg), so the new front turns into view
   const fi = reduce ? shown : Math.min(3, Math.max(0, Math.floor((cur.ry + 90) / 360)));
-  if (fi !== mvOn && fi >= 0) { mvOn = fi; spMV.forEach((m, k) => m.classList.toggle('on', k === fi)); }
+  if (fi !== mvOn && fi >= 0) { mvOn = fi; lastOrbit = ''; }
+  // only the pouch on screen is turned (and re-rendered); turning all four every frame made the page stutter
+  if (orbit !== lastOrbit) { const m = spMV[mvOn]; if (m) { m.cameraOrbit = orbit; m.jumpCameraToGoal && m.jumpCameraToGoal(); } lastOrbit = orbit; }
+  spMV.forEach((m, k) => { const on = k === mvOn; if (m.classList.contains('on') !== on) m.classList.toggle('on', on); });
   const sw = innerWidth <= 820 ? .6 : 1;
   ghosts.forEach((g, k) => { const n = k + 1; const a = cur.p * Math.PI * 2 + n * .5;
     g.style.transform = `translate(-50%,-50%) translateX(${(-n * 46 + Math.sin(a) * 14) * sw}px) translateY(${(n * 30 + cur.y * .5) * sw}px) translateZ(${-n * 90}px) rotateY(${cur.ry * .35 - n * 10 - 20}deg) rotateZ(${n * 3 - 6}deg)`; });
-  requestAnimationFrame(tick);
 }
 requestAnimationFrame(tick);
 
@@ -303,10 +312,10 @@ function renderShop() {
       <div class="card-body">
         <div class="row card-head"><div class="card-ttl"><h3>${f.name}</h3><span class="per">${shopSize} POUCHES</span></div><span class="price num">${money(PRICE[shopSize])}<s>${money(REG[shopSize])}</s></span></div>
         <p>${f.note}</p>
-        <div class="actions"><button class="btn btn-ink" data-quick="${f.id}" data-qsub="1">Preorder</button><a class="btn btn-ghost" href="#flavor-${f.id}">Details</a></div>
+        <div class="actions"><a class="btn btn-ink" href="#flavor-${f.id}" data-quick="${f.id}">Preorder</a><a class="btn btn-ghost" href="#flavor-${f.id}">Details</a></div>
       </div></article>`; }).join('');
   $$('#shopGrid .card').forEach(c => { const v = $('.card-vis', c); tilt(v, v.firstElementChild, 18); });
-  $$('[data-quick]').forEach(b => b.addEventListener('click', () => addLine({ flavor: b.dataset.quick, size: shopSize, sub: !!b.dataset.qsub, cad: 4 })));
+  $$('[data-quick]').forEach(b => b.addEventListener('click', () => { pd.size = shopSize; }));   // Preorder opens the product page, with the size picked here
 }
 $$('#shopSize button').forEach(b => b.addEventListener('click', () => { shopSize = +b.dataset.size; renderShop(); }));
 
@@ -318,11 +327,10 @@ $('#homeFlavors').innerHTML = F.map(f => `<article class="card${f.id === BEST_SE
     <a class="card-vis" href="#flavor-${f.id}" aria-label="${f.name}">${mvHTML(f, 'mv-card', 'disable-zoom')}</a>
     <div class="card-body">
       <div class="row"><h3>${f.name}</h3><span class="price num">${money(PRICE[12])}<s>${money(REG[12])}</s></span></div>
-      <div class="actions"><button class="btn btn-ink" data-hquick="${f.id}">Preorder</button></div>
+      <div class="actions"><a class="btn btn-ink" href="#flavor-${f.id}">Preorder</a></div>
       <a class="learn" href="#flavor-${f.id}">Learn more</a>
     </div></article>`).join('');
 $$('#homeFlavors .card').forEach(c => { const v = $('.card-vis', c); tilt(v, v.firstElementChild, 18); });
-$$('[data-hquick]').forEach(b => b.addEventListener('click', () => addLine({ flavor: b.dataset.hquick, size: 12, sub: true, cad: 4 })));
 }
 renderHomeFlavors();
 
@@ -777,8 +785,8 @@ function renderProfile() {
   $('#badgeGrid').innerHTML = bl.map(b => `<div class="bdg${b[4] ? '' : ' locked'}${prevBadges && b[4] && !prevBadges.includes(b[0]) ? ' pop' : ''}" style="--fa:${b[5].a};--fb:${b[5].b}"><i>${pic(b[3], b[4] ? '#ffffff' : '#9aa0b8')}</i><b>${b[1]}</b><small>${b[2]}</small></div>`).join('');
   prevBadges = got;
   // orders
-  const cur = prof.orders.find(o => o.step < DONE);
-  const itemsHTML = o => o.items.map(l => { const f = byId(l.flavor); return `<div class="oitem" style="--fa:${f.a};--fb:${f.b}"><span class="oi-pouch">${pouchHTML(f)}</span><span>${f.name} · ${l.size}${l.qty > 1 ? ` × ${l.qty}` : ''}${l.sub ? ` · every ${l.cad} wk` : ''}</span><span>${money(linePrice(l))}</span></div>`; }).join('');
+  const cur = prof.orders.find(o => o.step < DONE && !o.status);   // cancelled/refunded orders aren't "on the way"
+  const itemsHTML = o => o.items.map(l => { const f = byId(l.flavor); return `<div class="oitem" style="--fa:${f.a};--fb:${f.b}"><span class="oi-pouch">${pouchHTML(f)}</span><span>${f.name} · ${l.size}${l.qty > 1 ? ` × ${l.qty}` : ''}${l.sub ? ` · every ${l.cad} wk` : ''}</span><span>${o.shopify ? (l.qty > 1 ? `× ${l.qty}` : '') : money(linePrice(l))}</span></div>`; }).join('');
   const A = prof.addr || {};
   const addrHTML = A.street ? `${prof.name}<br>${A.street}<br>${A.city}, ${A.state} ${A.zip}` : (cur && cur.shopify ? 'The address you entered at checkout' : '<span style="color:#c2185b">No address yet. Add one below.</span>');
   if (cur) {
@@ -803,13 +811,13 @@ function renderProfile() {
   }
   const past = prof.orders.filter(o => o !== cur);
   $('#pastOrders').innerHTML = past.length ? `<div class="hist"><div class="hrow hh"><span>Order</span><span>Items</span><span>Date</span><span>Total</span><span></span></div>
-    ${past.map(o => `<div class="hrow"><div><span class="id">${o.id}</span><br><span class="pill"${o.step < DONE ? ' style="background:#eef0ff;color:#5a34d6"' : ''}>${STEPS[Math.min(o.step, DONE)][0]}</span></div>
+    ${past.map(o => `<div class="hrow"><div><span class="id">${o.id}</span><br><span class="pill"${o.status ? ' style="background:#f3f4f8;color:#6b7090"' : o.step < DONE ? ' style="background:#eef0ff;color:#5a34d6"' : ''}>${o.status || STEPS[Math.min(o.step, DONE)][0]}</span></div>
       <div class="dots-flav">${o.items.map(l => { const f = byId(l.flavor); return `<i style="--fa:${f.a};--fb:${f.b}" title="${f.name}"></i>`; }).join('')}<span>${o.items.map(l => `${byId(l.flavor).name} ${l.size}`).join(', ')}</span></div>
       <span>${fmtD(o.date)}</span><span class="tot">${money(orderTotal(o))}</span><button class="btn btn-ghost" type="button" data-reorder="${o.id}">Reorder</button></div>`).join('')}</div>`
     : `<div class="empty-card"><p>Your past orders will show up here.</p></div>`;
   renderMySub();
   // real tracking + subscription management live in the Shopify customer account (config.js → customerAccountUrl)
-  $$('[data-oact]').forEach(b => b.onclick = () => { if (b.dataset.oact === 'track' && cur && cur.trackingUrl) { window.open(cur.trackingUrl, '_blank', 'noopener'); return; }
+  $$('[data-oact]').forEach(b => b.onclick = () => { if (b.dataset.oact === 'track' && cur && (cur.trackingUrl || cur.statusUrl)) { window.open(cur.trackingUrl || cur.statusUrl, '_blank', 'noopener'); return; }
     if (b.dataset.oact === 'manage' && SUB_PORTAL()) { location.href = SUB_PORTAL(); return; }
     if (CFG.customerAccountUrl) { location.href = CFG.customerAccountUrl; return; }
     toast(b.dataset.oact === 'manage' ? 'Subscription settings open once the store is live' : `Tracking appears here once your box ships on ${fmtD(cur && cur.ship || isoPlus(0), { month: 'short', day: 'numeric' })}`); });

@@ -107,8 +107,9 @@
       phoneNumber { phoneNumber }
       defaultAddress { id firstName lastName address1 address2 city zoneCode zip territoryCode phoneNumber }
       orders(first: 20, sortKey: PROCESSED_AT, reverse: true) { nodes {
-        id name processedAt
+        id name processedAt cancelledAt financialStatus statusPageUrl
         totalPrice { amount currencyCode }
+        shippingAddress { firstName lastName address1 address2 city zoneCode zip territoryCode phoneNumber }
         lineItems(first: 20) { nodes { title variantTitle quantity } }
         fulfillments(first: 5) { nodes { status latestShipmentStatus estimatedDeliveryAt trackingInformation { company number url } } }
       } }
@@ -147,24 +148,47 @@
     } catch (e) { console.warn('[ORGO] Could not read subscriptions', e); return undefined; }
   }
 
+  // which orders started a subscription (and how often it renews). Separate query so orders still load if it fails.
+  const ORDER_SUBS = `query OrgoOrderSubs { customer { orders(first: 20, sortKey: PROCESSED_AT, reverse: true) { nodes { id
+    subscriptionContracts(first: 1) { nodes { billingPolicy { interval intervalCount } } } } } } }`;
+  async function loadOrderSubs() {
+    try { const d = await gql(ORDER_SUBS); const m = {};
+      ((d.customer && d.customer.orders && d.customer.orders.nodes) || []).forEach(o => { const c = o.subscriptionContracts && o.subscriptionContracts.nodes && o.subscriptionContracts.nodes[0]; if (c) m[o.id] = weeksOf(c.billingPolicy); });
+      return m; } catch (e) { console.warn('[ORGO] Could not read order subscriptions', e); return {}; }
+  }
+  const nameOf = x => x ? [x.firstName, x.lastName].filter(Boolean).join(' ').trim() : '';
+  const fromEmail = e => { const n = String(e || '').split('@')[0].split(/[._+-]/).filter(Boolean)[0] || ''; return n ? n[0].toUpperCase() + n.slice(1) : ''; };
+
+  // the same query without the extra order fields, in case this store's API version rejects one of them
+  const CUSTOMER_BASIC = CUSTOMER.replace(' cancelledAt financialStatus statusPageUrl', '').replace(/\n\s*shippingAddress \{[^}]*\}/, '');
+  const loadCustomer = () => gql(CUSTOMER).catch(e => { if (/signed-out/.test(e.message)) throw e; console.warn('[ORGO] Full profile query failed, using basic one', e); return gql(CUSTOMER_BASIC); });
   async function load() {
-    const [d, sub] = await Promise.all([gql(CUSTOMER), loadSub()]), c = d.customer, a = c.defaultAddress || {};
+    const [d, sub, osub] = await Promise.all([loadCustomer(), loadSub(), loadOrderSubs()]), c = d.customer;
+    const ords = (c.orders && c.orders.nodes) || [];
+    // Shopify often has no name or saved address on the customer record (e.g. someone who only checked out),
+    // so fall back to the latest order's shipping address, then the email.
+    const lastShip = (ords.find(o => o.shippingAddress && o.shippingAddress.address1) || {}).shippingAddress || null;
+    const a = (c.defaultAddress && c.defaultAddress.address1) ? c.defaultAddress : (lastShip || {});
+    const email = (c.emailAddress && c.emailAddress.emailAddress) || '';
     return {
       ...(sub !== undefined ? { sub } : {}),
       shopify: true,
-      name: [c.firstName, c.lastName].filter(Boolean).join(' ') || 'Athlete',
-      email: (c.emailAddress && c.emailAddress.emailAddress) || '',
+      name: nameOf(c) || nameOf(c.defaultAddress) || nameOf(lastShip) || fromEmail(email) || 'Athlete',
+      email,
       since: (c.creationDate || new Date().toISOString()).slice(0, 10),
       no: (String(c.id).replace(/\D/g, '').slice(-8).padStart(8, '0').replace(/(\d{4})(\d{4})/, '$1 $2')) + ' 2026',
-      addr: { id: a.id, street: a.address1 || '', city: a.city || '', state: a.zoneCode || '', zip: a.zip || '', country: a.territoryCode || 'US', phone: a.phoneNumber || (c.phoneNumber && c.phoneNumber.phoneNumber) || '' },
+      addr: { id: (c.defaultAddress && c.defaultAddress.address1) ? a.id : undefined, street: a.address1 || '', city: a.city || '', state: a.zoneCode || '', zip: a.zip || '', country: a.territoryCode || 'US', phone: a.phoneNumber || (c.phoneNumber && c.phoneNumber.phoneNumber) || '' },
       logs: { 'wild-berries': 0, 'blood-orange': 0, 'blue-pomegranate': 0, 'lemonade': 0 },
-      orders: c.orders.nodes.map(o => {
+      orders: ords.map(o => {
         const f = (o.fulfillments.nodes || [])[0] || {}, tr = (f.trackingInformation || [])[0] || {};
+        const cad = osub[o.id], fs = o.financialStatus || '';
         return {
-          id: o.name, gid: o.id, date: o.processedAt.slice(0, 10), step: stepOf(o),
+          id: o.name, gid: o.id, date: o.processedAt.slice(0, 10), step: stepOf(o), shopify: true,
+          status: o.cancelledAt ? 'Cancelled' : fs === 'REFUNDED' ? 'Refunded' : fs === 'PARTIALLY_REFUNDED' ? 'Partly refunded' : '',
+          statusUrl: o.statusPageUrl || '',
           eta: f.estimatedDeliveryAt ? f.estimatedDeliveryAt.slice(0, 10) : null,
           total: +o.totalPrice.amount, trackingUrl: tr.url || '', tracking: tr.number ? `${tr.company ? tr.company + ' ' : ''}${tr.number}` : '',
-          items: o.lineItems.nodes.map(l => ({ flavor: flavorOf(l.title + ' ' + (l.variantTitle || '')), size: /24/.test(l.variantTitle || l.title) ? 24 : 12, sub: false, qty: l.quantity }))
+          items: o.lineItems.nodes.map(l => ({ flavor: flavorOf(l.title + ' ' + (l.variantTitle || '')), size: /24/.test(l.variantTitle || l.title) ? 24 : 12, sub: !!cad, cad: cad || 4, qty: l.quantity }))
         };
       })
     };
