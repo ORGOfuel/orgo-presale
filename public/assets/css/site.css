@@ -2232,3 +2232,16 @@ html.lift-js .flv-chips button.lift, html.lift-js .sv-opt.lift { transform: tran
   html.lift-js .plan.best.lift, html.lift-js .tier.pick.lift { transform: translateY(-14px); }
   html.lift-js .plan .btn.lift, html.lift-js .tier .btn.lift { transform: translateY(-2px); }
 }
+
+/* ===== Safari: steady blocks while they lift =====
+   Safari moves a block's drawing surface to whole pixels every frame. When the shadow grows during the hover animation,
+   that surface changes size each frame and the block jitters 1–3px. So: the shadow keeps the same size and only fades in
+   (same final look), and each block stays on its own GPU layer so it is never redrawn mid-animation. */
+.card { box-shadow: 0 24px 50px -28px rgba(13,16,32,0); }
+.ab-v { box-shadow: 0 30px 50px -28px rgba(13,16,32,0); }
+.plan:not(.best), .tier:not(.pick) { box-shadow: 0 24px 50px -34px rgba(36,46,78,.4), 0 34px 60px -34px rgba(36,46,78,0); }
+.plan:not(.best):hover, .tier:not(.pick):hover { box-shadow: 0 24px 50px -34px rgba(36,46,78,0), 0 34px 60px -34px rgba(36,46,78,.45); }
+#slabs .slab { box-shadow: 0 14px 30px -24px rgba(13,16,32,.35), 0 20px 36px -24px rgba(13,16,32,0); }
+#slabs .slab.in:hover { box-shadow: 0 14px 30px -24px rgba(13,16,32,0), 0 20px 36px -24px rgba(13,16,32,.4); }
+.card, .ab-v, .plan, .tier, .rcard, .pk, .qa-card, .qa2-sq, .rt-card, #slabs .slab, .mv-story {
+  will-change: transform; -webkit-backface-visibility: hidden; backface-visibility: hidden; }

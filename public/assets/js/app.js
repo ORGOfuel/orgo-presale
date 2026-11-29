@@ -266,7 +266,9 @@ function tick(now) {
   if (want !== mvOn && want >= 0 && (reduce || Math.abs(pos - Math.round(pos)) * 360 > 5)) mvOn = want;
   // the pouch on screen and the ones on either side of it always hold the current angle, so whichever is swapped in
   // is already drawn at the right pose (a pouch left at an old angle flashed for a frame when it was swapped in)
-  if (orbit !== lastOrbit) { for (let k = mvOn - 1; k <= mvOn + 1; k++) { const m = spMV[k]; if (m && m._o !== orbit) { m.cameraOrbit = orbit; m.jumpCameraToGoal && m.jumpCameraToGoal(); m._o = orbit; } } lastOrbit = orbit; }
+  // (only near a swap: the rest of the time just the visible pouch is drawn, which keeps Safari from lagging)
+  const nearSwap = Math.abs(pos - Math.round(pos)) * 360 < 45;
+  if (orbit !== lastOrbit) { for (let k = nearSwap ? mvOn - 1 : mvOn; k <= (nearSwap ? mvOn + 1 : mvOn); k++) { const m = spMV[k]; if (m && m._o !== orbit) { m.cameraOrbit = orbit; m.jumpCameraToGoal && m.jumpCameraToGoal(); m._o = orbit; } } lastOrbit = orbit; }
   spMV.forEach((m, k) => { const on = k === mvOn; if (m.classList.contains('on') !== on) m.classList.toggle('on', on); });
   const sw = innerWidth <= 820 ? .6 : 1;
   ghosts.forEach((g, k) => { const n = k + 1; const a = cur.p * Math.PI * 2 + n * .5;
