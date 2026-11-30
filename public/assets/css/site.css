@@ -2243,3 +2243,12 @@ html.lift-js .flv-chips button.lift, html.lift-js .sv-opt.lift { transform: tran
 #slabs .slab.in:hover { box-shadow: 0 14px 30px -24px rgba(13,16,32,0), 0 20px 36px -24px rgba(13,16,32,.4); }
 /* the 2nd/3rd About blocks fade in one after another; that delay is only for the fade-in, so hover follows the mouse right away */
 .ab-reveal.done { transition-delay: 0s !important; }
+
+/* 3D pouches fade in once the model is ready (no flat poster flashing first) */
+model-viewer.mv-wait { opacity: 0; transition: opacity .35s ease; }
+model-viewer.mv-wait.mv-in { opacity: 1; }
+/* product page: the first thumbnail shows the 3D pouch (same one as the big viewer), framed like the old photo: top 2/3, bottom cut off */
+.pdp-th:has(> model-viewer.mv-th) { position: relative; }
+.pdp-th model-viewer.mv-th { position: absolute; left: 0; right: 0; top: -1%; width: auto; height: 135%; pointer-events: none; }
+.pdp-th.on:has(> model-viewer.mv-th) { background: #fff padding-box, linear-gradient(135deg, #7d8bff, #bfe0ff) border-box; }
+.pdp-th:not(.on):has(> model-viewer.mv-th) { background: #fdfdfd; }

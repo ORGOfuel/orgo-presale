@@ -48,9 +48,14 @@ function mvSrc(id) {
   if (b64) { const bin = atob(b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); MV_URL[id] = URL.createObjectURL(new Blob([u8], { type: 'model/gltf-binary' })); window.GLB_INLINE[id] = null; return MV_URL[id]; }
   return MV_URL[id] = `models/${id}.glb`;
 }
-function mvHTML(f, cls = '', extra = '') {
-  return `<model-viewer class="mv ${cls}" src="${mvSrc(f.id)}" poster="posters/${f.id}.webp" alt="ORGO Sport Nutrition Shot – ${f.name}" ${MV_ATTR} ${extra}></model-viewer>`;
+// 3D pouches start invisible and fade in once the 3D model is ready, instead of flashing the flat poster image first
+function mvHTML(f, cls = '', extra = '', wait = true) {
+  return `<model-viewer class="mv ${cls}${wait ? ' mv-wait' : ''}" src="${mvSrc(f.id)}" alt="ORGO Sport Nutrition Shot – ${f.name}" ${MV_ATTR} ${extra}></model-viewer>`;
 }
+const mvShow = m => m && m.classList && m.classList.add('mv-in');
+document.addEventListener('load', e => { if (e.target && e.target.tagName === 'MODEL-VIEWER') mvShow(e.target); }, true);
+document.addEventListener('error', e => { if (e.target && e.target.tagName === 'MODEL-VIEWER') mvShow(e.target); }, true);
+setInterval(() => document.querySelectorAll('model-viewer.mv-wait:not(.mv-in)').forEach(m => { if (m.loaded) mvShow(m); }), 500);
 const posterIMG = (f, cls = '') => `<img class="mv-poster ${cls}" src="posters/${f.id}.webp" alt="ORGO ${f.name} pouch" loading="lazy" draggable="false">`;
 let pkN = 0;
 function pouchHTML(f, cls = '') {
@@ -198,7 +203,7 @@ const story = $('#story');
 // order of flavours in the scrolling section
 const SF = ['lemonade', 'blood-orange', 'wild-berries', 'blue-pomegranate'].map(id => F.find(f => f.id === id));
 // no flat poster here: it showed up blurry for a second before the 3D pouch took over. The section fades in once the 3D pouch is ready.
-$('#storyPouch').outerHTML = `<div id="storyPouch" class="mv-story">${SF.map((f, i) => mvHTML(f, i ? '' : 'on', 'disable-zoom disable-pan interaction-prompt="none" loading="eager"').replace(/ poster="[^"]*"/, '')).join('')}</div>`;
+$('#storyPouch').outerHTML = `<div id="storyPouch" class="mv-story">${SF.map((f, i) => mvHTML(f, i ? '' : 'on', 'disable-zoom disable-pan interaction-prompt="none" loading="eager"', false).replace(/ poster="[^"]*"/, '')).join('')}</div>`;
 const sp = $('#storyPouch');
 const spMV = $$('model-viewer', sp);
 const spWrap = $('#spWrap');
@@ -405,7 +410,7 @@ function renderPDP(id) {
         <div class="pdp-photo" id="pdpPhoto" hidden></div>
       </div>
       <div class="pdp-thumbs" role="tablist" aria-label="Product photos">
-        <button type="button" class="pdp-th on" data-th="-1" style="--t1:${f.t1}" aria-label="${f.id === 'variety' ? 'All four flavors' : '3D pouch'}">${f.id === 'variety' ? varietyFan('th') : posterIMG(f)}</button>
+        <button type="button" class="pdp-th on" data-th="-1" style="--t1:${f.t1}" aria-label="${f.id === 'variety' ? 'All four flavors' : '3D pouch'}">${f.id === 'variety' ? varietyFan('th') : mvHTML(f, 'mv-th', 'disable-zoom disable-pan')}</button>
         ${pdpPhotos(f).map((src, i) => `<button type="button" class="pdp-th${src ? '' : ' ph'}" data-th="${i}" aria-label="Photo ${i + 2}">${src ? `<img src="${src}" alt="" loading="lazy">` : `<span>PHOTO ${i + 2}</span>`}</button>`).join('')}
       </div>
     </div>
