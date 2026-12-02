@@ -353,7 +353,7 @@ function tilt(area, el, amt = 22) {
 /* ---------- SHOP ---------- */
 function renderShop() {
   $$('#shopSize button').forEach(b => b.classList.toggle('on', +b.dataset.size === shopSize));
-  $('#shopGrid').innerHTML = ALL.map(f => {
+  $('#shopGrid').innerHTML = [VARIETY, ...F].map(f => {   // Variety first, then the single flavors
     const vis = f.id === 'variety'
       ? varietyFan()
       : mvHTML(f, 'mv-card', 'disable-zoom');
@@ -370,17 +370,28 @@ function renderShop() {
 $$('#shopSize button').forEach(b => b.addEventListener('click', () => { shopSize = +b.dataset.size; renderShop(); }));
 
 /* ---------- HOME: FIND YOUR FLAVOR ---------- */
-const BEST_SELLER = 'lemonade';
+const BEST_SELLER = 'variety';
+// home "Find your flavor": Variety (24-pack, box photo) first, then Lemonade, Blue Pomegranate (12-pack box photo), Wild Berries.
+// Box photos and 3D pouches alternate across the row (and sit diagonally in the 2-column layout, see site.css).
+const HOME_FLV = [
+  { id: 'variety', size: 24, img: 'assets/img/products/flv-variety-24.jpg', alt: 'ORGO Variety 24-pack box with four flavor pouches' },
+  { id: 'lemonade', size: 12 },
+  { id: 'blue-pomegranate', size: 12, img: 'assets/img/products/flv-blue-pomegranate-12.jpg', alt: 'ORGO Blue Pomegranate 12-pack box with pouch' },
+  { id: 'wild-berries', size: 12 }
+];
 function renderHomeFlavors() {
-$('#homeFlavors').innerHTML = F.map(f => `<article class="card${f.id === BEST_SELLER ? ' is-best' : ''}" style="${fvars(f)}">
+$('#homeFlavors').innerHTML = HOME_FLV.map(h => { const f = h.id === 'variety' ? VARIETY : byId(h.id), n = h.size;
+  return `<article class="card${f.id === BEST_SELLER ? ' is-best' : ''}${h.img ? ' has-photo' : ''}" style="${fvars(f)}">
     ${f.id === BEST_SELLER ? '<span class="best-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z" fill="currentColor"/></svg>BEST SELLER</span>' : ''}
-    <a class="card-vis" href="#flavor-${f.id}" aria-label="${f.name}">${mvHTML(f, 'mv-card', 'disable-zoom')}</a>
+    <a class="card-vis" href="#flavor-${f.id}" data-size="${n}" aria-label="${f.name}">${h.img ? `<img class="card-photo" src="${h.img}" alt="${h.alt}" loading="lazy" draggable="false">` : mvHTML(f, 'mv-card', 'disable-zoom')}</a>
     <div class="card-body">
-      <div class="row"><h3>${f.name}</h3><span class="price num">${money(PRICE[12])}<s>${money(REG[12])}</s></span></div>
-      <div class="actions"><a class="btn btn-ink" href="#flavor-${f.id}">Preorder</a></div>
-      <a class="learn" href="#flavor-${f.id}">Learn more</a>
-    </div></article>`).join('');
-$$('#homeFlavors .card').forEach(c => { const v = $('.card-vis', c); tilt(v, v.firstElementChild, 18); });
+      <div class="row"><h3>${f.name}</h3><span class="price num">${money(PRICE[n])}<s>${money(REG[n])}</s></span></div>
+      <div class="actions"><a class="btn btn-ink" href="#flavor-${f.id}" data-size="${n}">Preorder</a></div>
+      <a class="learn" href="#flavor-${f.id}" data-size="${n}">Learn more</a>
+    </div></article>`; }).join('');
+$$('#homeFlavors .card').forEach(c => { const v = $('.card-vis', c); if (v.firstElementChild.tagName !== 'IMG') tilt(v, v.firstElementChild, 18); });
+// the product page opens on the pack size shown on the card (24 for Variety, 12 for the others)
+$$('#homeFlavors [data-size]').forEach(a => a.addEventListener('click', () => { pd.size = +a.dataset.size; }));
 }
 renderHomeFlavors();
 
