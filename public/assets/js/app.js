@@ -354,19 +354,22 @@ function tilt(area, el, amt = 22) {
 function renderShop() {
   $$('#shopSize button').forEach(b => b.classList.toggle('on', +b.dataset.size === shopSize));
   $('#shopGrid').innerHTML = [VARIETY, ...F].map(f => {   // Variety first, then the single flavors
-    const vis = f.id === 'variety'
-      ? varietyFan()
+    const fx = SHOP_FIXED[f.id], n = fx ? fx.size : shopSize;
+    const vis = fx ? `<img class="card-photo" src="${fx.img}" alt="${fx.alt}" loading="lazy" draggable="false">`
+      : f.id === 'variety' ? varietyFan()
       : mvHTML(f, 'mv-card', 'disable-zoom');
-    return `<article class="card" style="${fvars(f)}">
-      <a class="card-vis" href="#flavor-${f.id}" aria-label="${f.name}">${vis}</a>
+    return `<article class="card${fx ? ' has-photo' : ''}" style="${fvars(f)}">
+      <a class="card-vis" href="#flavor-${f.id}" data-size="${n}" aria-label="${f.name}">${vis}</a>
       <div class="card-body">
-        <div class="row card-head"><div class="card-ttl"><h3>${f.name}</h3><span class="per">${shopSize} POUCHES</span></div><span class="price num">${money(PRICE[shopSize])}<s>${money(REG[shopSize])}</s></span></div>
+        <div class="row card-head"><div class="card-ttl"><h3>${f.name}</h3><span class="per">${n} POUCHES</span></div><span class="price num">${money(PRICE[n])}<s>${money(REG[n])}</s></span></div>
         <p>${f.note}</p>
-        <div class="actions"><a class="btn btn-ink" href="#flavor-${f.id}" data-quick="${f.id}">Preorder</a><a class="btn btn-ghost" href="#flavor-${f.id}">Details</a></div>
+        <div class="actions"><a class="btn btn-ink" href="#flavor-${f.id}" data-size="${n}">Preorder</a><a class="btn btn-ghost" href="#flavor-${f.id}" data-size="${n}">Details</a></div>
       </div></article>`; }).join('');
-  $$('#shopGrid .card').forEach(c => { const v = $('.card-vis', c); tilt(v, v.firstElementChild, 18); });
-  $$('[data-quick]').forEach(b => b.addEventListener('click', () => { pd.size = shopSize; }));   // Preorder opens the product page, with the size picked here
+  $$('#shopGrid .card').forEach(c => { const v = $('.card-vis', c); if (v.firstElementChild && v.firstElementChild.tagName !== 'IMG') tilt(v, v.firstElementChild, 18); });
+  $$('#shopGrid [data-size]').forEach(b => b.addEventListener('click', () => { pd.size = +b.dataset.size; }));   // the product page opens on the pack size shown on the card
 }
+// shop cards that always show one pack (photo + price), whatever the 12/24 switch says
+const SHOP_FIXED = { 'blood-orange': { size: 24, img: 'assets/img/products/flv-blood-orange-24.jpg', alt: 'ORGO Blood Orange 24-pack box with pouch' } };
 $$('#shopSize button').forEach(b => b.addEventListener('click', () => { shopSize = +b.dataset.size; renderShop(); }));
 
 /* ---------- HOME: FIND YOUR FLAVOR ---------- */
@@ -374,9 +377,9 @@ const BEST_SELLER = 'variety';
 // home "Find your flavor": Variety (24-pack, box photo) first, then Lemonade, Blue Pomegranate (12-pack box photo), Wild Berries.
 // Box photos and 3D pouches alternate across the row (and sit diagonally in the 2-column layout, see site.css).
 const HOME_FLV = [
-  { id: 'variety', size: 24, img: 'assets/img/products/flv-variety-24.jpg', alt: 'ORGO Variety 24-pack box with four flavor pouches' },
+  { id: 'variety', size: 24, img: 'assets/img/products/flv-variety-24.jpg?v=2', alt: 'ORGO Variety 24-pack box with four flavor pouches' },
   { id: 'lemonade', size: 12 },
-  { id: 'blue-pomegranate', size: 12, img: 'assets/img/products/flv-blue-pomegranate-12.jpg', alt: 'ORGO Blue Pomegranate 12-pack box with pouch' },
+  { id: 'blue-pomegranate', size: 12, img: 'assets/img/products/flv-blue-pomegranate-12.jpg?v=2', alt: 'ORGO Blue Pomegranate 12-pack box with pouch' },
   { id: 'wild-berries', size: 12 }
 ];
 function renderHomeFlavors() {

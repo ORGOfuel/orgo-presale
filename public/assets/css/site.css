@@ -2253,9 +2253,9 @@ model-viewer.mv-wait.mv-in { opacity: 1; }
 .pdp-th.on:has(> model-viewer.mv-th) { background: #fff padding-box, linear-gradient(135deg, #7d8bff, #bfe0ff) border-box; }
 .pdp-th:not(.on):has(> model-viewer.mv-th) { background: #fdfdfd; }
 
-/* home "Find your flavor": box-photo cards (Variety, Blue Pomegranate) */
-#homeFlavors .card.has-photo .card-vis { background: #fdfdfd; overflow: hidden; }
-#homeFlavors .card-vis .card-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
+/* box-photo cards (home: Variety, Blue Pomegranate; shop: Blood Orange 24-pack) */
+.card.has-photo .card-vis { background: #fff; overflow: hidden; }
+.card-vis .card-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; mix-blend-mode: multiply; }   /* photo's white melts into the card: no visible edge */
 /* 2-column layout: Variety + Lemonade on top, Wild Berries + Blue Pomegranate below, so the two box photos sit diagonally */
 @media (max-width: 1180px) {
   #homeFlavors .card:nth-child(3) { order: 4; }
