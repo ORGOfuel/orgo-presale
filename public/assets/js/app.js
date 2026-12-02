@@ -369,7 +369,7 @@ function renderShop() {
   $$('#shopGrid [data-size]').forEach(b => b.addEventListener('click', () => { pd.size = +b.dataset.size; }));   // the product page opens on the pack size shown on the card
 }
 // shop cards that always show one pack (photo + price), whatever the 12/24 switch says
-const SHOP_FIXED = { 'blood-orange': { size: 24, img: 'assets/img/products/flv-blood-orange-24.jpg', alt: 'ORGO Blood Orange 24-pack box with pouch' } };
+const SHOP_FIXED = { 'blood-orange': { size: 24, img: 'assets/img/products/flv-blood-orange-24.jpg?v=3', alt: 'ORGO Blood Orange 24-pack box with pouch' } };
 $$('#shopSize button').forEach(b => b.addEventListener('click', () => { shopSize = +b.dataset.size; renderShop(); }));
 
 /* ---------- HOME: FIND YOUR FLAVOR ---------- */
@@ -377,9 +377,9 @@ const BEST_SELLER = 'variety';
 // home "Find your flavor": Variety (24-pack, box photo) first, then Lemonade, Blue Pomegranate (12-pack box photo), Wild Berries.
 // Box photos and 3D pouches alternate across the row (and sit diagonally in the 2-column layout, see site.css).
 const HOME_FLV = [
-  { id: 'variety', size: 24, img: 'assets/img/products/flv-variety-24.jpg?v=2', alt: 'ORGO Variety 24-pack box with four flavor pouches' },
+  { id: 'variety', size: 24, img: 'assets/img/products/flv-variety-24.jpg?v=3', alt: 'ORGO Variety 24-pack box with four flavor pouches' },
   { id: 'lemonade', size: 12 },
-  { id: 'blue-pomegranate', size: 12, img: 'assets/img/products/flv-blue-pomegranate-12.jpg?v=2', alt: 'ORGO Blue Pomegranate 12-pack box with pouch' },
+  { id: 'blue-pomegranate', size: 12, img: 'assets/img/products/flv-blue-pomegranate-12.jpg?v=3', alt: 'ORGO Blue Pomegranate 12-pack box with pouch' },
   { id: 'wild-berries', size: 12 }
 ];
 function renderHomeFlavors() {
