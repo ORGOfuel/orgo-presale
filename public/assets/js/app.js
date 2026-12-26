@@ -662,9 +662,7 @@ const tic = (k, c = '#ffffff') => `<svg viewBox="0 0 24 24" fill="none" stroke="
 function buildTeams() {
   if ($('#exGrid').children.length) return;
   $('#tmHeroVis').innerHTML =
-    `<div class="stackbox" style="--l:56%;--t:66%;--bw:62%;--r:-3deg">${cartonHTML(24)}</div>
-     <div class="stackbox" style="--l:46%;--t:40%;--bw:50%;--r:4deg;z-index:2">${cartonHTML(24)}</div>` +
-    [['20%', '30%', '-16deg', 'clamp(80px, 9vw, 120px)', 0, '0s'], ['84%', '26%', '14deg', 'clamp(70px, 8vw, 110px)', 3, '-2s'], ['86%', '76%', '-8deg', 'clamp(64px, 7vw, 96px)', 1, '-4s']]
+    [['-8%', '36%', '-12deg', 'clamp(66px, 6.8vw, 96px)', 0, '0s'], ['-12%', '78%', '12deg', 'clamp(42px, 4.2vw, 60px)', 3, '-2s']]
       .map(p => `<div class="hp" style="--l:${p[0]};--t:${p[1]};--r:${p[2]};--pw:${p[3]};--d:${p[5]}"><div class="floaty">${pouchHTML(F[p[4]], 'idle')}</div></div>`).join('');
   const EX = [
     ['run', 'RUN CLUBS', 'Group long runs', 'One pouch per runner at the halfway water stop. Fits in any shorts pocket.', 'linear-gradient(150deg, #A2A1D7, #FFF7EC)', 0, 'run-clubs', 'Runners in a group long run'],

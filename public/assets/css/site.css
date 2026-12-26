@@ -2309,3 +2309,20 @@ model-viewer.mv-wait.mv-in { opacity: 1; }
 .comm-wall figure img { border-radius: 16px; }
 @media (min-width: 821px) { .comm-wall { align-self: center; margin-top: clamp(16px, 2.4vw, 36px); } }
 @media (max-width: 820px) { .comm-wall figure, .comm-wall figure img { border-radius: 10px; } }
+
+/* Community hero: team-bench photo background, 2 floating pouches (no boxes) */
+.tm-hero { background: #10162a url("../img/community/community-hero.jpg?v=1") 62% 62% / cover no-repeat; }
+.tm-hero::after { background: linear-gradient(90deg, rgba(8,12,26,.82) 0%, rgba(8,12,26,.6) 38%, rgba(8,12,26,.18) 66%, rgba(8,12,26,0) 85%), linear-gradient(0deg, rgba(8,12,26,.25), rgba(8,12,26,0) 40%); z-index: 1; }
+.tm-hero-vis .hp .pouch { filter: drop-shadow(0 24px 26px rgba(0,0,0,.45)); }
+@media (max-width: 820px) {
+  .tm-hero { background-position: 68% 60%; }
+  .tm-hero::after { background: linear-gradient(90deg, rgba(8,12,26,.85) 0%, rgba(8,12,26,.55) 50%, rgba(8,12,26,.1) 100%); }
+}
+/* community hero pouches sit beside the headline/buttons, not over the photo */
+.tm-hero-vis { z-index: 3; pointer-events: none; }
+@media (max-width: 820px) {
+  [data-page="community"] .tm-hero-vis .hp:nth-child(1) { --l: 8% !important; --t: 50% !important; }
+  [data-page="community"] .tm-hero-vis .hp:nth-child(2) { --l: 6% !important; --t: 84% !important; }
+  [data-page="community"] .tm-hero-vis .hp .pouch { --w: 32px !important; }
+  [data-page="community"] .tm-hero-vis .hp:nth-child(2) .pouch { --w: 22px !important; }
+}
