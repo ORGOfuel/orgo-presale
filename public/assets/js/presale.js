@@ -13,7 +13,7 @@
 
   // labels from config
   $$('[data-drop-label]').forEach(e => { e.textContent = P.dropLabel || '12.29'; });
-  $$('[data-ship-note]').forEach(e => { e.textContent = P.shipNote || 'Ships December 29'; });
+  $$('[data-ship-note]').forEach(e => { e.textContent = P.shipNote || ''; });
 
   // hero photo (placeholder until config.presale.heroImage is set)
   const ph = $('#heroPhoto');

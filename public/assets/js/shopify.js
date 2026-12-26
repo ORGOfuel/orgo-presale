@@ -161,7 +161,7 @@
     if (problems.length) {
       console.error('[ORGO] Checkout setup problem:', problems);
       const subIssue = problems.some(x => x.includes('subscription'));
-      throw new OrgoCheckoutError(problems.join('; '), subIssue ? 'Subscriptions aren’t available yet — switch to one-time to preorder now.' : 'Something in your cart isn’t available right now.');
+      throw new OrgoCheckoutError(problems.join('; '), subIssue ? 'Subscriptions aren’t available yet — switch to one-time to order now.' : 'Something in your cart isn’t available right now.');
     }
     const input = { lines: cartLines, attributes: attributes.filter(a => a && a.key && a.value != null).map(a => ({ key: String(a.key), value: String(a.value) })) };
     if (note) input.note = note;

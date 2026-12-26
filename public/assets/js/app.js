@@ -1,4 +1,4 @@
-/* ORGO site app (original interactions + animations), presale build. Shopify glue: see 'PRESALE + SHOPIFY'. */
+/* ORGO site app (original interactions + animations), launch build. Shopify glue: see 'PRESALE + SHOPIFY'. */
 (() => {
 const F = [
   { id: 'wild-berries', tx: 24.2, tl: 38.1, name: 'Wild Berries', a: '#b8121e', c: '#8b1142', b: '#55096e', k: '#a3101c', k2: '#6b0d5e', st: '#a8239a', sh: '#9b2fb5', pt: '#ffffff', t1: '#f7d0d6', t2: '#e6cdf0', cal: 20, bar: '8 84400 43132 5',
@@ -13,20 +13,21 @@ const F = [
 const VARIETY = { id: 'variety', tx: 28, tl: 22, name: 'Variety', a: '#ffc61f', c: '#d6061c', b: '#2b1fd0', k: '#d60a1c', k2: '#6b0d5e', st: '#ff9f1c', sh: '#ffc61f', pt: '#ffffff', t1: '#ffe6c2', t2: '#d8d5ff', cal: 20, bar: '8 84400 00000 0', ing: '', note: 'All four flavors in one box. Find your favorite.' };
 const ALL = [...F, VARIETY];
 const byId = id => ALL.find(f => f.id === id);
-// REG = regular price (shown crossed out) · PRICE = presale one-time price · SUBP = presale subscription price
+// REG = regular price (shown crossed out) · PRICE = one-time price · SUBP = subscription price
 // With Shopify connected: REG = variant "compare-at price", PRICE = variant price, SUBP = selling plan price.
 const REG = { 12: 41.49, 24: 55.99 };
 const PRICE = { 12: 36.99, 24: 49.99 };
 const SUBP = { 12: 34.99, 24: 46.99 };
 // the percentages we advertise (each real saving is this or a little more)
-const PRESALE_PCT = 10, SUB_PCT = 15;
+const SUB_PCT = 15;
 const subPct = () => SUB_PCT;
 const pctMax = () => SUB_PCT;
-const PRESALE_TAG = 'Presale price · ends 12.29';
+// one-time saving vs the crossed-out price, worked out from the real prices (0 when there is no compare-at price)
+const offPct = n => REG[n] > PRICE[n] ? Math.round((1 - PRICE[n] / REG[n]) * 100) : 0;
 // Every price or "save X%" shown in plain text follows the real prices (which the admin can change)
 function fillPrices() {
   const put = (sel, v) => $$(sel).forEach(e => { e.textContent = v; });
-  put('.js-pct', pctMax()); put('.js-ppct', PRESALE_PCT); put('.js-r12', money(REG[12])); put('.js-r24', money(REG[24])); put('.js-p12', money(PRICE[12])); put('.js-p24', money(PRICE[24])); put('.js-s12', money(SUBP[12])); put('.js-s24', money(SUBP[24]));
+  put('.js-pct', pctMax()); put('.js-ppct', offPct(12)); put('.js-r12', money(REG[12])); put('.js-r24', money(REG[24])); put('.js-p12', money(PRICE[12])); put('.js-p24', money(PRICE[24])); put('.js-s12', money(SUBP[12])); put('.js-s24', money(SUBP[24]));
 }
 const CAD = [4, 6];
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -363,7 +364,7 @@ function renderShop() {
       <div class="card-body">
         <div class="row card-head"><div class="card-ttl"><h3>${f.name}</h3><span class="per">${n} POUCHES</span></div><span class="price num">${money(PRICE[n])}<s>${money(REG[n])}</s></span></div>
         <p>${f.note}</p>
-        <div class="actions"><a class="btn btn-ink" href="#flavor-${f.id}" data-size="${n}">Preorder</a><a class="btn btn-ghost" href="#flavor-${f.id}" data-size="${n}">Details</a></div>
+        <div class="actions"><a class="btn btn-ink" href="#flavor-${f.id}" data-size="${n}">Shop now</a><a class="btn btn-ghost" href="#flavor-${f.id}" data-size="${n}">Details</a></div>
       </div></article>`; }).join('');
   $$('#shopGrid .card').forEach(c => { const v = $('.card-vis', c); if (v.firstElementChild && v.firstElementChild.tagName !== 'IMG') tilt(v, v.firstElementChild, 18); });
   $$('#shopGrid [data-size]').forEach(b => b.addEventListener('click', () => { pd.size = +b.dataset.size; }));   // the product page opens on the pack size shown on the card
@@ -389,7 +390,7 @@ $('#homeFlavors').innerHTML = HOME_FLV.map(h => { const f = h.id === 'variety' ?
     <a class="card-vis" href="#flavor-${f.id}" data-size="${n}" aria-label="${f.name}">${h.img ? `<img class="card-photo" src="${h.img}" alt="${h.alt}" loading="lazy" draggable="false">` : mvHTML(f, 'mv-card', 'disable-zoom')}</a>
     <div class="card-body">
       <div class="row"><h3>${f.name}</h3><span class="price num">${money(PRICE[n])}<s>${money(REG[n])}</s></span></div>
-      <div class="actions"><a class="btn btn-ink" href="#flavor-${f.id}" data-size="${n}">Preorder</a></div>
+      <div class="actions"><a class="btn btn-ink" href="#flavor-${f.id}" data-size="${n}">Shop now</a></div>
       <a class="learn" href="#flavor-${f.id}" data-size="${n}">Learn more</a>
     </div></article>`; }).join('');
 $$('#homeFlavors .card').forEach(c => { const v = $('.card-vis', c); if (v.firstElementChild.tagName !== 'IMG') tilt(v, v.firstElementChild, 18); });
@@ -416,7 +417,7 @@ function pouchRain() {
 function renderPDP(id) {
   if (renderPDP.last !== id) { pdThumb = -1; renderPDP.last = id; }
   const f = byId(id) || F[0];
-  const base = REG[pd.size] * pd.qty, now = PRICE[pd.size] * pd.qty;   // box 1 is always the presale price; subscriptions drop to SUBP from box 2
+  const base = REG[pd.size] * pd.qty, now = PRICE[pd.size] * pd.qty;   // box 1 is always the one-time price; subscriptions drop to SUBP from box 2
   $('#pdp').innerHTML = `
     <div class="pdp-media">
       <div class="pdp-main">
@@ -439,15 +440,15 @@ function renderPDP(id) {
         <div class="choices">${[12, 24].map(n => `<button class="choice${pd.size === n ? ' on' : ''}" data-ps="${n}"><b>${n} pouches</b><span>${pd.sub ? `${money(PRICE[n])}, then ${money(SUBP[n])}` : `${money(PRICE[n])} · ${money(PRICE[n] / n)}/shot`}</span></button>`).join('')}</div></div>
       <div class="opt"><span class="eyebrow">Purchase</span>
         <div class="choices">
-          <button class="choice${!pd.sub ? ' on' : ''}" data-sub="0"><b>Preorder once</b><span>${money(PRICE[pd.size])}</span><span class="tag">${PRESALE_PCT}% OFF</span></button>
+          <button class="choice${!pd.sub ? ' on' : ''}" data-sub="0"><b>Buy once</b><span>${money(PRICE[pd.size])}</span>${offPct(pd.size) ? `<span class="tag">${offPct(pd.size)}% OFF</span>` : ''}</button>
           <button class="choice${pd.sub ? ' on' : ''}" data-sub="1"><b>Subscribe</b><span class="ch-tight">${money(SUBP[pd.size])}/box from box 2</span><span class="tag">${SUB_PCT}% OFF FROM BOX 2</span></button>
         </div>
         ${pd.sub ? `<div class="cadence">${CAD.map(c => `<button class="${pd.cad === c ? 'on' : ''}" data-cad="${c}">Every ${c} weeks</button>`).join('')}</div>` : ''}
       </div>
       <div class="buyrow">
         <div class="qty"><button data-q="-1" aria-label="Fewer">−</button><output class="num">${pd.qty}</output><button data-q="1" aria-label="More">+</button></div>
-        <button class="btn btn-ink" id="pdpAdd">Preorder · ${money(now)}</button>
-      </div>${pd.sub ? `<p class="ar-note">Auto-renews: you pay ${money(PRICE[pd.size] * pd.qty)} today for box 1, then ${money(SUBP[pd.size] * pd.qty)} every ${pd.cad} weeks, counted from when your first box ships, until you cancel. Change or cancel any time from your account before your next renewal.</p>` : ''}
+        <button class="btn btn-ink" id="pdpAdd">Add to cart · ${money(now)}</button>
+      </div>${pd.sub ? `<p class="ar-note">Auto-renews: you pay ${money(PRICE[pd.size] * pd.qty)} today for box 1, then ${money(SUBP[pd.size] * pd.qty)} every ${pd.cad} weeks until you cancel. Change or cancel any time from your account before your next renewal.</p>` : ''}
       <dl class="specs" style="margin:0">
         <div><span>Volume</span><span>20 mL / pouch</span></div>
         <div><span>Pouch</span><span>4 mm flat · tear notch</span></div>
@@ -509,7 +510,7 @@ function buildSubStatic() {
     { l: '52%', t: '44%', r: '6deg', ry: '-10deg', pw: 'clamp(130px, 14vw, 200px)', d: '-1.5s', f: 2 },
     { l: '76%', t: '64%', r: '16deg', ry: '-24deg', pw: 'clamp(110px, 12vw, 170px)', d: '-3s', f: 1 }
   ];
-  // floating pouches removed for the presale (the runner photo carries this hero)
+  // floating pouches removed (the runner photo carries this hero)
   void hp;
   const tiles = [
     ['big photo dark', 'Race day, sorted.', 'One squeeze before the gun, one after the line.<br class="cap-br"> Nothing else to think about.', 'linear-gradient(160deg, #5a34d6, #e8386d)', [], 'assets/img/race-day.jpg', 'Sprinters driving off the start line'],
@@ -520,7 +521,7 @@ function buildSubStatic() {
       ${t[5] ? `<img class="tile-img" src="${t[5]}" alt="${t[6] || ''}" loading="lazy">` : t[0] === 'deliv' ? '' : '<span class="img-tag">IMAGE PLACEHOLDER</span>'}
       ${t[4].map((p, k) => `<div class="tp" style="--l:${p[0]};--t:${p[1]};--r:${p[2]};--pw:${p[3]}"><div class="floaty" style="--d:${-k * 1.7}s">${pouchHTML(F[p[4]], 'idle')}</div></div>`).join('')}
       <div class="tile-cap"><h3>${t[1]}</h3><p>${t[2]}</p></div></div>`).join('');
-  const flow = [['Pick a box', '12 or 24 pouches. Variety or one favorite flavor.'], ['Pick your timing', 'Every 4 or 6 weeks, counted from when your first box ships.'], ['It ships free', 'We\'ll update you before each box ships.'], ['Adjust any time', 'Change flavor, size or timing, or cancel online.']];
+  const flow = [['Pick a box', '12 or 24 pouches. Variety or one favorite flavor.'], ['Pick your timing', 'Every 4 or 6 weeks. Change it any time.'], ['It ships free', 'We\'ll update you before each box ships.'], ['Adjust any time', 'Change flavor, size or timing, or cancel online.']];
   $('#flow').innerHTML = flow.map((f, i) => `<div style="--fa:${F[i].a};--fb:${F[i].b}"><span class="n">${i + 1}</span><h3>${f[0]}</h3><p>${f[1]}</p></div>`).join('');
   $$('[data-jump]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); $('#plans').scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
 }
@@ -543,7 +544,7 @@ function renderSub() {
         <div class="po-seg" role="group" aria-label="Delivery interval">${CAD.map(c => `<button type="button" class="${c === sel.c ? 'on' : ''}" data-pc="${n}:${c}">Every ${c} wk</button>`).join('')}</div>
       </div>
       <button class="btn ${best ? 'btn-w' : 'btn-dark'}" data-plan="${n}">Claim my box</button>
-      <p class="pm-fine">First box ships Dec 29 · then auto-renews at ${money(SUBP[n])} every ${sel.c} weeks until you cancel · cancel any time · <a href="#flavor-${sel.f}">or ${money(PRICE[n])} one-time</a></p>
+      <p class="pm-fine">Ships free · then auto-renews at ${money(SUBP[n])} every ${sel.c} weeks until you cancel · cancel any time · <a href="#flavor-${sel.f}">or ${money(PRICE[n])} one-time</a></p>
     </div>`; }).join('');
   sbCad = sbSel[24].c;
   const y = n => money((REG[n] - SUBP[n]) * 52 / sbCad);
@@ -551,7 +552,7 @@ function renderSub() {
     <tr><td>12-pouch box</td><td>${money(REG[12])}</td><td class="sub">${money(SUBP[12])}</td></tr>
     <tr><td>24-pouch box</td><td>${money(REG[24])}</td><td class="sub">${money(SUBP[24])}</td></tr>
     <tr><td>Price per shot</td><td>${money(REG[24] / 24)} – ${money(REG[12] / 12)}</td><td class="sub">${money(SUBP[24] / 24)} – ${money(SUBP[12] / 12)}</td></tr>
-    <tr><td>Shipping</td><td>Free on preorders</td><td class="sub">Always free</td></tr>
+    <tr><td>Shipping</td><td>Free</td><td class="sub">Always free</td></tr>
     <tr><td>Yearly savings (24-pouch, every ${sbCad} wk)</td><td class="no">—</td><td class="sub">${y(24)}</td></tr>
     <tr><td>Change or cancel online</td><td class="no">—</td><td class="sub yes">Yes</td></tr>
     <tr><td>Early access to new flavors</td><td class="no">—</td><td class="sub yes">Yes</td></tr></tbody>`;
@@ -641,13 +642,110 @@ function buildScience() {
   }
 }
 
+/* ---------- TEAMS ---------- */
+const TICON = {
+  run: '<circle cx="14" cy="4.5" r="2"/><path d="m7 21 3-6 3 2v4M6 12l3-4 4 1 3 4 3 1"/>',
+  ball: '<circle cx="12" cy="12" r="9"/><path d="M3.5 9h17M3.5 15h17M12 3c-3 3-3 15 0 18M12 3c3 3 3 15 0 18"/>',
+  gym: '<path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/>',
+  bike: '<circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l4-7h5l3 7M10 9l-1-3H7M15 9l-3 7"/>',
+  flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+  star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/>',
+  tag: '<path d="M3 12V4h8l10 10-8 7Z"/><circle cx="7.5" cy="8.5" r="1.4"/>',
+  gift: '<path d="M4 11h16v10H4ZM3 7h18v4H3ZM12 7v14M12 7c-2-4-6-3-5 0M12 7c2-4 6-3 5 0"/>',
+  box: '<path d="M12 3 20 7.5v9L12 21l-8-4.5v-9Z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/>',
+  coin: '<circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.7 3 2 3 .8 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6.5v11"/>',
+  cam: '<path d="M3 8h4l2-3h6l2 3h4v11H3Z"/><circle cx="12" cy="13" r="3.5"/>',
+  bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/>',
+  code: '<path d="M4 7h16v10H4Z"/><path d="M8 12h8"/>'
+};
+const tic = (k, c = '#ffffff') => `<svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TICON[k]}</svg>`;
+function buildTeams() {
+  if ($('#exGrid').children.length) return;
+  $('#tmHeroVis').innerHTML =
+    `<div class="stackbox" style="--l:56%;--t:66%;--bw:62%;--r:-3deg">${cartonHTML(24)}</div>
+     <div class="stackbox" style="--l:46%;--t:40%;--bw:50%;--r:4deg;z-index:2">${cartonHTML(24)}</div>` +
+    [['20%', '30%', '-16deg', 'clamp(80px, 9vw, 120px)', 0, '0s'], ['84%', '26%', '14deg', 'clamp(70px, 8vw, 110px)', 3, '-2s'], ['86%', '76%', '-8deg', 'clamp(64px, 7vw, 96px)', 1, '-4s']]
+      .map(p => `<div class="hp" style="--l:${p[0]};--t:${p[1]};--r:${p[2]};--pw:${p[3]};--d:${p[5]}"><div class="floaty">${pouchHTML(F[p[4]], 'idle')}</div></div>`).join('');
+  const EX = [
+    ['run', 'RUN CLUBS', 'Group long runs', 'One pouch per runner at the halfway water stop. Fits in any shorts pocket.', 'linear-gradient(150deg, #A2A1D7, #FFF7EC)', 0, 'run-clubs', 'Runners in a group long run'],
+    ['ball', 'TEAM SPORTS', 'Halftime fuel', 'Soccer, basketball, lacrosse. Hand out at the bench, no shaker bottles.', 'linear-gradient(150deg, #7fa6ff, #2f4fe0)', 2, 'team-sports', 'Youth hockey team huddled at the net'],
+    ['gym', 'GYMS & STUDIOS', 'Front-desk retail', 'A countertop box at check-in. Members grab one on the way to class.', 'linear-gradient(150deg, #ffe04a, #22c09b)', 3, 'gyms', 'Athlete lifting a curl bar in a gym'],
+    ['bike', 'CYCLING TEAMS', 'Jersey-pocket fuel', 'Flat pouches stack in the back pocket for long rides and races.', 'linear-gradient(150deg, #ffa15c, #e8386d)', 1, 'cycling', 'Road cycling team riding in a race'],
+    ['flag', 'RACES & EVENTS', 'Aid-station supply', 'Bulk boxes for marathons, triathlons and tournaments, delivered before race week.', 'linear-gradient(150deg, #a678ff, #5a34d6)', 0, 'races', 'Marathon runners picking up food at an aid station'],
+    ['star', 'ATHLETES', 'Ambassadors', 'Athletes who train with ORGO and share it with their community.', 'linear-gradient(150deg, #22c09b, #2f4fe0)', 2, 'ambassador', 'Student ambassador on the lacrosse field']
+  ];
+  $('#exGrid').innerHTML = EX.map((e, i) => `<article class="ex"><div class="ex-img" style="--tbg:${e[4]}">${e[6]
+      ? `<img src="assets/img/community/comm-${e[6]}.jpg?v=2" alt="${e[7]}" width="1200" height="900" loading="lazy" decoding="async">`
+      : `<div class="tp" style="--l:${50 + (i % 2 ? 12 : -10)}%;--r:${i % 2 ? 10 : -12}deg"><div class="floaty" style="--d:${-i}s">${pouchHTML(F[e[5]], 'idle')}</div></div>`}</div>
+      <div class="ex-body"><span class="eyebrow">${tic(e[0], '#5d6380').replace('<svg', '<svg width="15" height="15"')}${e[1]}</span><h3>${e[2]}</h3><p>${e[3]}</p></div></article>`).join('');
+  const B = [
+    ['tag', 'Up to 35%', 'Off retail pricing', 'Volume pricing on every order, with tiers that grow with your roster.', '#2f4fe0', '#7fa6ff', '#2238a8'],
+    ['gift', 'Free', 'Roster samples', 'We send a sample box so your athletes can try every flavor before you order.', '#22c09b', '#ffe04a', '#12896b', '215deg', '58%'],
+    ['box', 'Custom', 'Team packs', 'Pick the flavor split and box count per delivery, timed to your season.', '#5a34d6', '#a678ff', '#43249f'],
+    ['coin', 'Earn', 'Fundraise with ORGO', 'Clubs can resell at retail and keep the margin for travel, gear or entry fees.', '#e8386d', '#ffa15c', '#b0244f']
+  ];
+  $('#bftGrid').innerHTML = B.map(b => `<div class="bft" style="--c1:${b[4]};--c2:${b[5]};--c3:${b[6]};${b[7] ? `--ang:${b[7]};--end:${b[8]};` : ''}"><span class="ico">${tic(b[0])}</span><div class="big">${b[1]}</div><h3>${b[2]}</h3><p>${b[3]}</p></div>`).join('');
+  const per24 = PRICE[24];
+  const T = [
+    ['Starter', '5–19 boxes', 20, ['Free roster sample box', 'Ships in 5 business days']],
+    ['Club', '20–49 boxes', 28, ['Everything in Starter', 'Custom flavor split', 'Season delivery schedule'], true],
+    ['Event & Pro', '50+ boxes', 35, ['Everything in Club', 'Dedicated account manager', 'Event signage and banners']]
+  ];
+  $('#tiers').innerHTML = T.map(t => { const box = per24 * (1 - t[2] / 100);
+    return `<div class="tier${t[4] ? ' pick' : ''}">${t[4] ? '<span class="ribbon">MOST CLUBS PICK</span>' : ''}
+      <div class="tier-head"><h3>${t[0]}</h3><span class="min">${t[1]}</span></div>
+      <div class="off">${t[2]}%<small> off</small></div>
+      <div class="tier-tiles"><div><small>Per 24-pouch box</small><b>${money(box)}</b></div><div><small>Per shot</small><b>${money(box / 24)}</b></div></div>
+      <ul>${t[3].map(x => `<li>${x}</li>`).join('')}</ul>
+      <a href="#community" class="btn ${t[4] ? 'btn-w' : 'btn-k'}" data-tjump="tmContact">Request ${t[0]} pricing</a></div>`; }).join('');
+  const ST = [['Tell us about your team', 'Sport, roster size and season dates. Takes two minutes.'], ['Try the samples', 'We ship a free sample box so everyone can find a flavor.'], ['Set up your account', 'Pick a tier and delivery schedule. Reorder any time.']];
+  $('#tmSteps').innerHTML = ST.map((s, i) => `<div style="--fa:${F[i].a};--fb:${F[i].b}"><span class="n">${i + 1}</span><div><b>${s[0]}</b><p>${s[1]}</p></div></div>`).join('');
+  const CP = [['bolt', 'First access to new flavors'], ['code', 'Your own discount code to share'], ['cam', 'Featured on ORGO social']];
+  $('#commPerks').innerHTML = CP.map(c => `<li><i>${tic(c[0])}</i>${c[1]}</li>`).join('');
+  // photo collage: [file, alt, left%, top%, width%, rotation, aspect w/h]
+  const WALL = [
+    ['lifter', 'Lifter training with a barbell', 31.2, 0, 23.7, 5, 1.124],
+    ['soccer', 'College soccer goalkeeper', 0, 8, 33.8, -5.4, 1.211],
+    ['swimmer', 'Swimmer doing freestyle', 57.5, 15, 30, -1.7, 1.336],
+    ['track', 'Track runner racing at night', 38.7, 44, 35.3, -1.5, 1.167],
+    ['volleyball', 'Club volleyball players celebrating', 10.5, 53, 26, 4.7, 1.29],
+    ['rowing', 'Rower on the water', 77, 58, 23, 5, 1.298]
+  ];
+  $('#commWall').innerHTML = WALL.map(w => `<figure style="--l:${w[2]}%;--t:${w[3]}%;--w:${w[4]}%;--r:${w[5]}deg;--ar:${w[6]}"><img src="assets/img/community/wall-${w[0]}.jpg?v=1" alt="${w[1]}" loading="lazy" decoding="async"></figure>`).join('');
+  // interactions
+  $$('[data-tjump]').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault();
+    if (a.dataset.amb) $('#tfType').value = 'Becoming an ambassador';
+    $('#' + a.dataset.tjump).scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }));
+  $('#copyMail').addEventListener('click', () => {
+    const t = $('#tmEmail').textContent;
+    const done = () => { $('#copyMail').textContent = 'Copied'; setTimeout(() => $('#copyMail').textContent = 'Copy', 1600); };
+    try { navigator.clipboard.writeText(t).then(done, () => { getSelection().selectAllChildren($('#tmEmail')); }); } catch (e) { getSelection().selectAllChildren($('#tmEmail')); }
+  });
+  // sent through Netlify Forms (Netlify → Forms → "team-inquiry"; turn on email notifications there)
+  $('#tmForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = e.currentTarget, n = $('#tfNote'), btn = $('button[type="submit"]', f), first = $('#tfName').value.trim().split(' ')[0];
+    btn.disabled = true;
+    try {
+      const r = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(new FormData(f)).toString() });
+      if (!r.ok) throw new Error(r.status);
+      n.classList.add('ok'); n.textContent = `Thanks, ${first}. We got it and will reply within 2 business days.`; f.reset();
+    } catch (err) {
+      n.classList.remove('ok'); n.textContent = `Couldn't send just now. Please email ${$('#tmEmail').textContent} instead.`;
+    }
+    btn.disabled = false;
+  });
+}
+
 /* ---------- CART ---------- */
 function lineKey(l) { return [l.flavor, l.size, l.sub ? 's' + l.cad : 'o', l.mix ? l.mix.join('-') : ''].join('|'); }
-/* Box 1 of a subscription is charged at the presale price; the subscriber price (SUBP) starts with box 2. */
+/* Box 1 of a subscription is charged at the one-time price; the subscriber price (SUBP) starts with box 2. */
 function linePrice(l) { return PRICE[l.size] * l.qty; }
 const renewPrice = l => (l.sub ? SUBP[l.size] : PRICE[l.size]) * l.qty;
 function addLine(l) {
-  // store connected but no subscription plans set up in Shopify yet → preorder as one-time
+  // store connected but no subscription plans set up in Shopify yet → order as one-time
   if (l.sub && window.OrgoShopify && OrgoShopify.enabled && OrgoShopify.catalog && !Object.values(OrgoShopify.catalog).some(p => p.plans.length)) l.sub = false;
   l.qty = l.qty || 1; const k = lineKey(l); const ex = cart.find(x => lineKey(x) === k);
   if (ex) ex.qty += l.qty; else cart.push(l);
@@ -661,22 +759,22 @@ function renderCart() {
   $$('.mob-badge').forEach(el => { el.hidden = n === 0; });
   const sub = cart.reduce((a, l) => a + linePrice(l), 0);
   if (!cart.length) {
-    $('#cartBody').innerHTML = `<div class="empty"><div class="empty-pouch" style="transform:rotate(-8deg)">${pouchHTML(F[3], 'idle')}</div><p>Your preorder is empty.</p><a href="#shop" class="btn btn-ink" data-close>Preorder flavors</a></div>`;
+    $('#cartBody').innerHTML = `<div class="empty"><div class="empty-pouch" style="transform:rotate(-8deg)">${pouchHTML(F[3], 'idle')}</div><p>Your cart is empty.</p><a href="#shop" class="btn btn-ink" data-close>Shop flavors</a></div>`;
     $('#cartFoot').innerHTML = '';
   } else {
     $('#cartBody').innerHTML = cart.map((l, i) => { const f = byId(l.flavor);
       const desc = l.custom ? F.map((x, j) => l.mix[j] ? `${l.mix[j]} ${x.name}` : '').filter(Boolean).join(', ') : `${l.size} pouches`;
       return `<div class="line" style="--fa:${f.a};--fb:${f.b}"><span class="line-pouch">${pouchHTML(f)}</span>
-        <div style="min-width:0"><b>${l.custom ? 'Custom box' : f.name} · ${l.size}</b><small>${desc}</small><small>${l.sub ? `Subscription · every ${l.cad} weeks · −${PRESALE_PCT}% now, then ${money(renewPrice(l))} (−${SUB_PCT}%) from box 2` : `Preorder · −${PRESALE_PCT}%`}</small></div>
+        <div style="min-width:0"><b>${l.custom ? 'Custom box' : f.name} · ${l.size}</b><small>${desc}</small><small>${l.sub ? `Subscription · every ${l.cad} weeks${offPct(l.size) ? ` · −${offPct(l.size)}% now` : ''}, then ${money(renewPrice(l))} (−${SUB_PCT}%) from box 2` : `One-time purchase${offPct(l.size) ? ` · −${offPct(l.size)}%` : ''}`}</small></div>
         <div class="r"><span>${money(linePrice(l))} <s class="ps-was">${money(REG[l.size] * l.qty)}</s></span><div class="qty"><button data-cq="${i}" data-d="-1" aria-label="Fewer">−</button><output>${l.qty}</output><button data-cq="${i}" data-d="1" aria-label="More">+</button></div></div></div>`; }).join('');
     const hasSub = cart.some(l => l.sub);
-    const ship = 0;   // presale: free shipping on every preorder
+    const ship = 0;   // free shipping on every order
     $('#cartFoot').innerHTML = `<div style="display:flex;justify-content:space-between;color:var(--muted)" class="num"><span>Shipping</span><span>${ship ? money(ship) : 'Free'}</span></div>
       <div class="tot"><span>Total</span><span>${money(sub + ship)}</span></div>
-      <button class="btn btn-ink" id="checkout">Claim my preorder</button>
-      <p class="note" id="coNote">${ship ? `Add ${money(60 - sub)} more for free shipping.` : `Free shipping on every preorder · you save ${money(cart.reduce((a, l) => a + REG[l.size] * l.qty, 0) - sub)}`}</p>
-      ${cart.some(l => l.sub) ? `<p class="ar-note ar-cart">By checking out with a subscription, you agree it auto-renews: you'll be charged the price shown above on the schedule you picked, counted from when your first box ships, until you cancel. Cancel any time from your account before your next renewal.</p>` : ''}
-      <p class="ps-cart-note"><b>Preorder · ${SHIP_NOTE}.</b> Secure checkout by Shopify. Final shipping &amp; tax at checkout.</p>`;
+      <button class="btn btn-ink" id="checkout">Checkout</button>
+      <p class="note" id="coNote">${ship ? `Add ${money(60 - sub)} more for free shipping.` : `Free shipping on every order · you save ${money(cart.reduce((a, l) => a + REG[l.size] * l.qty, 0) - sub)}`}</p>
+      ${cart.some(l => l.sub) ? `<p class="ar-note ar-cart">By checking out with a subscription, you agree it auto-renews: you'll be charged the price shown above on the schedule you picked until you cancel. Cancel any time from your account before your next renewal.</p>` : ''}
+      <p class="ps-cart-note"><b>Free shipping.</b> Secure checkout by Shopify. Final tax at checkout.</p>`;
     $('#checkout').onclick = e => startCheckout(e.currentTarget);
   }
   $$('[data-cq]').forEach(b => b.onclick = () => { const i = +b.dataset.cq; cart[i].qty += +b.dataset.d; if (cart[i].qty <= 0) cart.splice(i, 1); save(); renderCart(); });
@@ -705,14 +803,14 @@ $('#newsSms').addEventListener('change', e => { $('#smsBox').hidden = !e.target.
 $('#news').addEventListener('submit', async e => {
   e.preventDefault();
   const f = e.currentTarget, btn = $('button', f), email = $('#newsEmail').value.trim(), sms = $('#newsSms').checked, phone = $('#newsPhone').value.trim();
-  if (sms && phone.replace(/\D/g, '').length < 10) { toast('Add your mobile number for drop texts'); $('#newsPhone').focus(); return; }
+  if (sms && phone.replace(/\D/g, '').length < 10) { toast('Add your mobile number for texts'); $('#newsPhone').focus(); return; }
   const ep = (window.ORGO_CONFIG || {}).waitlistEndpoint;
   if (!ep) { toast('You’re on the list'); $('#newsEmail').value = ''; return; }
   btn.disabled = true;
   try {
     const r = await fetch(ep, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, sms, phone: sms ? phone : '', source: 'footer', company: ($('[name="company"]', f) || {}).value || '' }) });
     const d = await r.json().catch(() => ({}));
-    if (r.ok && d.ok) { toast('You’re on the list for the 12.29 drop'); f.reset(); $('#smsBox').hidden = true; }
+    if (r.ok && d.ok) { toast('You’re on the list. Welcome to ORGO.'); f.reset(); $('#smsBox').hidden = true; }
     else toast(d.error === 'email' ? 'Check your email address' : 'Couldn’t sign you up just now. Try again soon.');
   } catch (err) { toast('Couldn’t sign you up just now. Try again soon.'); }
   btn.disabled = false;
@@ -820,7 +918,7 @@ function renderProfile() {
   const card = $('#mcard'); card.style.setProperty('--ca', fT.id === 'lemonade' ? '#22c09b' : fT.a); card.style.setProperty('--cb', fT.b);
   const isSub = (() => { const sb = subState(); return !!sb && sb.status !== 'cancelled'; })();
   card.classList.toggle('gold', isSub);
-  const tier = isSub ? 'Subscriber' : prof.orders.length ? 'Presale' : 'Member';
+  const tier = isSub ? 'Subscriber' : 'Member';
   card.innerHTML = memberCard(prof.name, tier).replace('<span>ATHLETE ID</span>', isSub ? '<span>SUBSCRIBER</span>' : '<span>ATHLETE ID</span>');
   cardTilt($('#mcardWrap'), card);
   $('#pfSince').textContent = `Member since ${fmtD(prof.since, { month: 'long', year: 'numeric' })}${prof.demo ? ' · Demo profile' : ''}`;
@@ -831,7 +929,7 @@ function renderProfile() {
   $('#lvlFill').style.width = nxt ? `${((t - LEVELS[lv][1]) / (nxt[1] - LEVELS[lv][1]) * 100).toFixed(1)}%` : '100%';
   $('#lvlNext').textContent = nxt ? `${nxt[1] - t} more to reach ${nxt[0]}` : 'Top level reached. Respect.';
   const nb = badgeList().filter(b => b[4]).length;
-  $('#pfQuick').innerHTML = `<span><em>Orders</em>${prof.orders.length}</span><span><em>Status</em>${isSub ? 'Subscriber' : prof.orders.length ? 'Presale' : 'Member'}</span><span><em>First drop</em>Ships ${DROP}</span>`;
+  $('#pfQuick').innerHTML = `<span><em>Orders</em>${prof.orders.length}</span><span><em>Status</em>${isSub ? 'Subscriber' : 'Member'}</span><span><em>Shipping</em>Always free</span>`;
   // squeeze flavors
   $('#sqFlav').innerHTML = F.map(f => `<button type="button" class="${f.id === sqFlav ? 'on' : ''}" data-sq="${f.id}" style="--fa:${f.a};--fb:${f.b}" aria-label="${f.name}"></button>`).join('');
   $('#sqPouch').innerHTML = pouchHTML(byId(sqFlav), 'idle');
@@ -859,19 +957,19 @@ function renderProfile() {
     const hasSub = cur.items.some(l => l.sub);
     $('#curOrder').innerHTML = `<div class="order">
       <div class="order-head"><div><h3>Order ${cur.id}</h3><p class="note">Placed ${fmtD(cur.date)} · ${money(orderTotal(cur))}</p></div>
-        <div class="eta"><span class="eyebrow">${shipped ? 'Arriving' : 'Ships'}</span><b>${fmtD(etaD, { weekday: 'short', month: 'short', day: 'numeric' })}</b>${cur.tracking ? `<small class="note">${cur.tracking}</small>` : ''}</div></div>
+        <div class="eta"><span class="eyebrow">${shipped ? 'Arriving' : 'Status'}</span><b>${shipped || etaD > localISO(new Date()) ? fmtD(etaD, { weekday: 'short', month: 'short', day: 'numeric' }) : 'Preparing to ship'}</b>${cur.tracking ? `<small class="note">${cur.tracking}</small>` : ''}</div></div>
       <div class="track" style="--tw:${tw}"><i class="fill"></i>
         ${STEPS.map((s, i) => `<div class="${i < cur.step ? 'done' : i === cur.step ? 'now' : ''}"><span>${pic(s[1], i <= cur.step ? '#ffffff' : '#9aa0b8')}</span><b>${s[0]}</b><small>${i <= cur.step ? (i === cur.step ? 'Now' : 'Done') : ''}</small></div>`).join('')}
       </div>
       <div class="order-cols">
         <div><span class="eyebrow">Items</span>${itemsHTML(cur)}</div>
         <div><span class="eyebrow">Shipping to</span><p>${addrHTML}</p></div>
-        <div><span class="eyebrow">Delivery</span><p>Free standard shipping<br>${hasSub ? `Subscription · every ${(cur.items.find(l => l.sub) || {}).cad || 4} weeks after your first box` : cur.ship ? 'One-time preorder' : 'One-time order'}</p></div>
+        <div><span class="eyebrow">Delivery</span><p>Free standard shipping<br>${hasSub ? `Subscription · every ${(cur.items.find(l => l.sub) || {}).cad || 4} weeks after your first box` : 'One-time order'}</p></div>
       </div>
       <div class="order-acts">${hasSub ? '<button class="btn btn-ghost" type="button" data-oact="manage">Manage subscription</button>' : ''}<button class="btn btn-ghost" type="button" data-oact="track">Track package</button></div>
     </div>`;
   } else {
-    $('#curOrder').innerHTML = `<div class="empty-card"><div class="empty-pouch" style="rotate:-8deg">${pouchHTML(F[1], 'idle')}</div><p>No order on the way. Your next box is one click away.</p><div class="order-acts"><a class="btn btn-ink" href="#shop">Preorder flavors</a><a class="btn btn-ghost" href="#subscribe">Subscribe &amp; save</a></div></div>`;
+    $('#curOrder').innerHTML = `<div class="empty-card"><div class="empty-pouch" style="rotate:-8deg">${pouchHTML(F[1], 'idle')}</div><p>No order on the way. Your next box is one click away.</p><div class="order-acts"><a class="btn btn-ink" href="#shop">Shop flavors</a><a class="btn btn-ghost" href="#subscribe">Subscribe &amp; save</a></div></div>`;
   }
   const past = prof.orders.filter(o => o !== cur);
   $('#pastOrders').innerHTML = past.length ? `<div class="hist"><div class="hrow hh"><span>Order</span><span>Items</span><span>Date</span><span>Total</span><span></span></div>
@@ -939,8 +1037,7 @@ function subState() {
   const l = o.items.find(x => x.sub);
   return { flavor: l.flavor, size: l.size, cad: l.cad || 4, start: o.ship || SHIP_DATE, ordered: o.date, status: 'active' };
 }
-/* Box 1 ships on the presale date; renewals run every N weeks counted from that ship date
-   (presale subscriptions are rescheduled in Seal to match). */
+/* Renewals run every N weeks; the real next date comes from Shopify / Seal when signed in. */
 function nextBox(sb) {
   const today = isoPlus(0);
   if (sb.next) return sb.next < sb.start ? sb.start : sb.next;   // real next charge date from Shopify
@@ -1000,7 +1097,7 @@ function setSuMode(m) {
   suMode = m; const inMode = m === 'in';
   $('#suEyebrow').textContent = inMode ? 'Welcome back' : 'Join ORGO';
   $('#suTitle').textContent = inMode ? 'Sign in.' : 'Create your profile.';
-  $('#suLede').textContent = inMode ? 'Pick up where you left off: your preorder, shipping and order history.' : 'Track your preorder, shipping and order history in one place.';
+  $('#suLede').textContent = inMode ? 'Pick up where you left off: your orders, shipping and order history.' : 'Track your orders, shipping and order history in one place.';
   $('#suNameRow').hidden = inMode; $('#suName').required = !inMode;
   $('#suPass').autocomplete = inMode ? 'current-password' : 'new-password';
   $('#suPass').placeholder = inMode ? 'Your password' : 'At least 6 characters';
@@ -1078,7 +1175,7 @@ function welcomeIntro(back) {
       <div class="mcard-wrap pi-card"><div class="mcard" style="--ca:${F[2].a};--cb:${F[0].b}">${memberCard(esc(prof.name).toUpperCase(), 'Member')}</div></div>
       <span class="eyebrow">${back ? 'Signed in' : "You're in"}</span>
       <h2>${back ? 'Welcome back' : 'Welcome'}, ${esc(first)}.</h2>
-      <p>${back ? 'Everything is right where you left it.' : 'Your athlete ID is ready. Preorders, shipping and order history all live here.'}</p>
+      <p>${back ? 'Everything is right where you left it.' : 'Your athlete ID is ready. Orders, shipping and order history all live here.'}</p>
       <button type="button" class="btn btn-ink pi-go">Enter my profile</button>
     </div>`;
   document.body.appendChild(ov); document.body.classList.add('pi-lock');
@@ -1140,7 +1237,7 @@ function placeOrder() {
 let lastOrderId = null;
 try { lastOrderId = sessionStorage.getItem('orgo-last-order'); } catch (e) {}
 let tyOrder = null;
-const TY_LINES = ['You just fueled your next PR.', 'You’re in the first drop.', 'Training partner: secured.', 'Tear. Squeeze. Go. Soon.', 'Ships December 29. Get ready.'];
+const TY_LINES = ['You just fueled your next PR.', 'Training partner: secured.', 'Tear. Squeeze. Go.', 'Your box is on its way soon.', 'Pre & post, sorted.'];
 let tyTimer = null;
 function sampleOrder() {
   return { id: 'ORG-10642', date: isoPlus(0), eta: isoPlus(5), email: 'you@email.com', sample: true,
@@ -1158,8 +1255,8 @@ function renderThanks() {
   const wrap = node => { if (node.nodeType === 3) { const frag = document.createDocumentFragment(); node.textContent.split(/(\s+)/).forEach(part => { if (!part) return; if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(' ')); return; } const w = document.createElement('span'); w.className = 'w'; [...part].forEach(c => { const sp = document.createElement('span'); sp.className = 'ch'; sp.style.setProperty('--i', i++); sp.textContent = c; w.appendChild(sp); }); frag.appendChild(w); }); node.replaceWith(frag); } else [...node.childNodes].forEach(wrap); };
   [...tmp.childNodes].forEach(wrap);
   $('#tyTitle').innerHTML = tmp.innerHTML;
-  $('#tyEyebrow').innerHTML = 'Preorder confirmed';
-  $('.ty-num > span').textContent = o.shopify ? 'Preorder reference' : 'Order number';
+  $('#tyEyebrow').innerHTML = 'Order confirmed';
+  $('.ty-num > span').textContent = o.shopify ? 'Order reference' : 'Order number';
   $('#tyId').textContent = o.id;
   $('#tyMail').textContent = `Your receipt${o.shopify ? ' and order number are' : ' is'} on the way to ${o.email || 'your inbox'}. We'll send tracking as soon as it ships.`;
   $('#tyDate').textContent = `Placed ${fmtD(o.date)}`;
@@ -1167,13 +1264,13 @@ function renderThanks() {
   const lines = o.items.map(l => { const f = byId(l.flavor) || VARIETY;
     return `<div class="ty-line"><span class="th" style="--t1:${f.t1};--t2:${f.t2}">${pouchHTML(f)}</span>
       <div><b>${f.id === 'variety' ? 'Variety' : f.name} · ${l.size}-pouch box${l.qty > 1 ? ` × ${l.qty}` : ''}</b>
-      <small>${l.sub ? `Subscription · every ${l.cad} weeks · then ${money(renewPrice(l))} from box 2` : 'One-time preorder'}</small><span class="ty-tag">SAVING ${PRESALE_PCT}%${l.sub ? ` · ${SUB_PCT}% FROM BOX 2` : ''}</span></div>
+      <small>${l.sub ? `Subscription · every ${l.cad} weeks · then ${money(renewPrice(l))} from box 2` : 'One-time purchase'}</small>${offPct(l.size) || l.sub ? `<span class="ty-tag">${offPct(l.size) ? `SAVING ${offPct(l.size)}%` : ''}${offPct(l.size) && l.sub ? ' · ' : ''}${l.sub ? `${SUB_PCT}% FROM BOX 2` : ''}</span>` : ''}</div>
       <span class="pr">${money(linePrice(l))}<s>${money(REG[l.size] * l.qty)}</s></span></div>`; }).join('');
   $('#tyLines').innerHTML = lines;
   const full = o.items.reduce((a, l) => a + REG[l.size] * l.qty, 0), paid = o.items.reduce((a, l) => a + linePrice(l), 0);
-  const ship = 0;   // presale: free shipping on every preorder
+  const ship = 0;   // free shipping on every order
   $('#tySum').innerHTML = `<div><span>Subtotal</span><span>${money(full)}</span></div>
-    ${full - paid > 0.004 ? `<div class="save"><span>Presale savings</span><span>−${money(full - paid)}</span></div>` : ''}
+    ${full - paid > 0.004 ? `<div class="save"><span>You saved</span><span>−${money(full - paid)}</span></div>` : ''}
     <div><span>Shipping</span><span>${ship ? money(ship) : 'Free'}</span></div>
     <div class="tot"><span>Total before tax</span><span>${money(paid + ship)}</span></div>
     <div><span>Tax</span><span>Shown on your receipt</span></div>`;
@@ -1185,7 +1282,7 @@ function renderThanks() {
   const subLine = o.items.find(l => l.sub);
   $('#tySub').hidden = !subLine;
   if (subLine) { const firstShip = o.ship || SHIP_DATE; const nd = plusDays(firstShip, subLine.cad * 7);
-    $('#tySub').innerHTML = `<span class="eyebrow">You're subscribed</span><b>First box ships ${fmtD(firstShip, { month: 'long', day: 'numeric' })}, the next one ${fmtD(nd, { month: 'long', day: 'numeric' })}.</b><p>Smart call. Your first box ships at the presale price, and from box 2 you get our best price, ${SUB_PCT}% off every box, for as long as you stay. Change or cancel whenever you want.</p>`; }
+    $('#tySub').innerHTML = `<span class="eyebrow">You're subscribed</span><b>First box ships ${fmtD(firstShip, { month: 'long', day: 'numeric' })}, the next one ${fmtD(nd, { month: 'long', day: 'numeric' })}.</b><p>Smart call. Your first box is at today&rsquo;s price, and from box 2 you get our best price, ${SUB_PCT}% off every box, for as long as you stay. Change or cancel whenever you want.</p>`; }
   // drop animation pouches
   $('#tyDrop').innerHTML = F.concat(F).map((f, k) => `<div class="dp" style="--x:${22 + (k * 9) % 56}%;--r:${(k % 2 ? 1 : -1) * (10 + k * 4)}deg;--d:${.2 + k * .09}s;--w2:${46 + (k % 3) * 8}px">${pouchHTML(f)}</div>`).join('');
   $('#tyBox').innerHTML = '<img class="ty-box-img" src="assets/img/products/variety-24-cutout.webp?v=3" alt="ORGO Variety 24-pack box with all four flavors">';
@@ -1244,17 +1341,16 @@ $$('[data-social]').forEach(a => {
    Shopify's hosted checkout. The old in-browser profile/order prototype (placeOrder, renderProfile, renderThanks)
    is kept in this file for the official launch but is not reachable in the presale build. */
 const CFG = window.ORGO_CONFIG || {};
-const SHIP_NOTE = (CFG.presale && CFG.presale.shipNote) || 'Ships December 29';
-const DROP = (CFG.presale && CFG.presale.dropLabel) || '12.29';
 let curPid = null;
 // ---- presale orders: recorded on this device so the profile can show tracking + history ----
-const SHIP_DATE = ((CFG.presale && CFG.presale.launchAt) || '2026-12-29').slice(0, 10);
+// orders now ship right away: the expected ship date is today (or the launch day, if someone orders before it)
+const SHIP_DATE = (() => { const l = ((CFG.presale && CFG.presale.launchAt) || '2026-12-29').slice(0, 10), t = localISO(new Date()); return t > l ? t : l; })();
 const plusDays = (iso, d) => { const t = new Date(iso + 'T12:00:00'); t.setDate(t.getDate() + d); return localISO(t); };
 const guestOrders = () => { try { return JSON.parse(localStorage.getItem('orgo-guest-orders') || '[]'); } catch (e) { return []; } };
 const clearGuestOrders = () => { try { localStorage.removeItem('orgo-guest-orders'); } catch (e) {} };
 const newOrderId = () => 'ORG-' + (10600 + Math.floor(Math.random() * 89000));
 function recordOrder(o) {
-  const order = { id: o.id || newOrderId(), date: o.date || isoPlus(0), ship: SHIP_DATE, eta: plusDays(SHIP_DATE, 5), step: 0, presale: true, shopify: !!o.shopify, demo: !!o.demo, items: o.items.map(l => ({ ...l })) };
+  const order = { id: o.id || newOrderId(), date: o.date || isoPlus(0), ship: SHIP_DATE, eta: plusDays(SHIP_DATE, 5), step: 0, shopify: !!o.shopify, demo: !!o.demo, items: o.items.map(l => ({ ...l })) };
   if (prof && prof.shopify) { OrgoAccount.load().then(p => { prof = p; }).catch(() => {}); }
   else if (prof) { prof.orders.unshift(order); saveProf(); }
   else { const g = guestOrders(); g.unshift(order); try { localStorage.setItem('orgo-guest-orders', JSON.stringify(g)); } catch (e) {} }
@@ -1267,7 +1363,7 @@ async function startCheckout(btn) {
   if (!cart.length) return;
   const label = btn ? btn.textContent : '';
   const survey = window.OrgoSurvey ? await OrgoSurvey.answersForCheckout() : { answers: {}, status: 'off' };
-  const attributes = [{ key: 'Presale', value: 'Yes' }, { key: 'Ships', value: SHIP_NOTE }];
+  const attributes = [];
   if (survey.status !== 'off') attributes.push({ key: 'Survey', value: survey.status });
   Object.entries(survey.answers || {}).forEach(([key, value]) => attributes.push({ key, value }));
   if (!window.OrgoShopify || !OrgoShopify.enabled) {
@@ -1279,7 +1375,7 @@ async function startCheckout(btn) {
   if (btn) { btn.disabled = true; btn.textContent = 'Opening secure checkout…'; }
   try {
     const id = newOrderId();
-    const r = await OrgoShopify.checkout(cart, { attributes: attributes.concat([{ key: 'Preorder reference', value: id }]) });
+    const r = await OrgoShopify.checkout(cart, { attributes: attributes.concat([{ key: 'Order reference', value: id }]) });
     try { localStorage.setItem('orgo-pending-order', JSON.stringify({ id, date: isoPlus(0), items: cart })); } catch (e) {}
     location.href = r.checkoutUrl;
   } catch (err) {
@@ -1305,7 +1401,7 @@ if (window.OrgoShopify && OrgoShopify.enabled) {
   OrgoShopify.checkReturn().then(s => { if (s !== 'completed') return;
     let p = null; try { p = JSON.parse(localStorage.getItem('orgo-pending-order') || 'null'); localStorage.removeItem('orgo-pending-order'); } catch (e) {}
     cart = []; save(); renderCart();
-    if (p) { recordOrder({ ...p, shopify: true }); showThanks(); } else toast('Preorder confirmed! Your receipt is in your inbox.'); });
+    if (p) { recordOrder({ ...p, shopify: true }); showThanks(); } else toast('Order confirmed! Your receipt is in your inbox.'); });
 }
 window.ORGO_APP = { applyPrices, get cart() { return cart; } };
 // ---- Shopify customer accounts (assets/js/shopify-account.js) ----
@@ -1325,7 +1421,7 @@ function route() {
   let page = h, pid = null;
   if (h.startsWith('flavor-')) { page = 'product'; pid = h.slice(7); }
   let polId = null; if (h.startsWith('policy-')) { page = 'policy'; polId = h.slice(7); }
-  if (!['home', 'shop', 'product', 'subscribe', 'science', 'about', 'profile', 'thanks', 'policy'].includes(page)) page = 'home';
+  if (!['home', 'shop', 'product', 'subscribe', 'science', 'community', 'about', 'profile', 'thanks', 'policy'].includes(page)) page = 'home';
   curPid = pid;
   $$('[data-page]').forEach(s => { s.hidden = s.dataset.page !== page; });
   $$('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === page || (page === 'product' && a.dataset.nav === 'shop')));
@@ -1333,6 +1429,7 @@ function route() {
   if (page === 'product') { pd.qty = 1; renderPDP(pid); }
   if (page === 'subscribe') renderSub();
   if (page === 'science') buildScience();
+  if (page === 'community') buildTeams();
   if (page === 'about') buildAbout();
   if (page === 'profile') renderProfile();
   if (page === 'thanks') renderThanks();

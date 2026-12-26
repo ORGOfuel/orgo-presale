@@ -1,7 +1,7 @@
 /* =====================================================================
    ORGO pre-checkout survey
    One question per screen, one tap each, skippable. Shown once per browser,
-   right after "Claim my preorder" and before Shopify checkout opens.
+   right after "Checkout" and before Shopify checkout opens.
    Answers are returned to app.js, which attaches them to the Shopify cart as
    order attributes (visible on the order in Shopify admin).
    ===================================================================== */

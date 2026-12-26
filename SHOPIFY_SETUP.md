@@ -140,6 +140,19 @@ To change the questions, edit `survey.questions` in `config.js`. Set `survey.ena
 2. **Domain management → Add domain** (e.g. `orgofuel.com`), then follow Netlify's DNS steps. HTTPS is automatic.
 3. Optional: in Shopify, add `checkout.orgofuel.com` (or `shop.`) as a domain so checkout shows your brand domain. Don't point your root domain at Shopify; the root stays on Netlify.
 
+## 7a. Reviews (Judge.me) and the Community form
+
+**Reviews.** Star ratings and reviews come from the Judge.me app (Shopify App Store). Platform-independent widgets, which this site needs, are on Judge.me's paid Awesome plan.
+1. Install Judge.me in Shopify. Turn on review request emails (Judge.me → Requests) so customers get an email after their order is delivered.
+2. Judge.me → Settings → Advanced → **Platform-independent Review Widget** → Enable.
+3. Judge.me → Settings → Integrations → **View API token** → copy the **Public** token (never the private one).
+4. Paste it into `public/assets/js/config.js` → `reviews.judgeme.publicToken`, push.
+Then: the home page shows a "Featured reviews" carousel with the average rating, and every product page shows stars under the name and the full reviews (with a "Write a review" button) at the bottom. Nothing shows until the token is set.
+
+**Featured athlete quote / experts.** Fill `reviews.featured` and `experts` in `config.js` with real, approved content. Both stay hidden while empty.
+
+**Community form.** It uses Netlify Forms. Netlify → your site → Forms → **Enable form detection**, then redeploy. Submissions appear under Forms → `team-inquiry`; add an email notification there (Forms → Form notifications) so they land in community@orgofuel.com.
+
 ## 8. Go-live checklist
 
 - [ ] `config.js` has the store domain and Storefront token; the site no longer shows the demo message.

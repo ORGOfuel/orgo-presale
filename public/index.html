@@ -4,12 +4,12 @@
   <script>/* open every visit at the top, no flash of a remembered scroll spot */ try { history.scrollRestoration = 'manual'; } catch (e) {} window.scrollTo(0, 0);</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ORGO Sport Nutrition Shot · Presale — drops 12.29</title>
-<meta name="description" content="ORGO: protein, electrolytes and creatine in one tear-open 20 mL pouch. Presale is open — preorder today, first boxes ship December 29.">
+<title>ORGO Sport Nutrition Shot · Pre &amp; post in one pouch</title>
+<meta name="description" content="ORGO: protein, electrolytes and creatine in one tear-open 20 mL pouch. Four flavors, free shipping, subscribe and save.">
 <meta name="theme-color" content="#f7f8fc">
 <meta property="og:type" content="website">
-<meta property="og:title" content="ORGO Sport Nutrition Shot · Presale — drops 12.29">
-<meta property="og:description" content="Pre &amp; post in one tear-open pouch. Preorder today — first boxes ship December 29.">
+<meta property="og:title" content="ORGO Sport Nutrition Shot · Pre &amp; post in one pouch">
+<meta property="og:description" content="Pre &amp; post in one tear-open pouch. Protein, electrolytes and creatine. Free shipping.">
 <meta property="og:image" content="assets/img/stock-up-tennis-hq.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="favicon.png">
@@ -17,13 +17,16 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Instrument+Sans:wdth,wght@75..100,400..700&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
-<link rel="stylesheet" href="assets/css/site.css?v=194">
+<link rel="stylesheet" href="assets/css/site.css?v=202">
 <link rel="stylesheet" href="assets/css/presale.css?v=187">
 <script>/* GLB meshes are Draco-compressed: load the decoder from jsDelivr */ self.ModelViewerElement = self.ModelViewerElement || {}; self.ModelViewerElement.dracoDecoderLocation = "https://cdn.jsdelivr.net/npm/three@0.172.0/examples/jsm/libs/draco/gltf/"; self.ModelViewerElement.minimumRenderScale = 1;</script>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
 <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.3.0/dist/model-viewer.min.js"></script>
 </head>
 <body>
+<!-- Shipping notice bar: delete this <div> when the holiday delay is over -->
+<div class="ship-bar" role="status"><span class="sb-long">Christmas shipping delays: orders are expected to arrive between <b>Jan 3 and Jan 12</b>. Thanks for your patience!</span><span class="sb-short">Holiday delays · arrives <b>Jan 3–12</b></span></div>
+<script>/* keep the phone menu/cart buttons below the notice bar until it scrolls away */(function(){var b=document.querySelector('.ship-bar'),r=document.documentElement,q=0;function f(){q=0;var h=b&&b.isConnected?b.offsetHeight:0;r.style.setProperty('--bar-vis',Math.max(0,h-window.scrollY)+'px');}addEventListener('scroll',function(){if(!q){q=1;requestAnimationFrame(f);}},{passive:true});addEventListener('resize',f);f();})();</script>
 <header class="top" id="top">
   <div class="wrap">
     <div class="mob-left">
@@ -35,6 +38,7 @@
       <a href="#shop" data-nav="shop">Shop</a>
       <a href="#subscribe" data-nav="subscribe">Refuel</a>
       <a href="#science" data-nav="science">Science</a>
+      <a href="#community" data-nav="community">Community</a>
       <a href="#about" data-nav="about">About</a>
     </nav>
     <span class="top-mob-icons"><a href="#science" class="top-mob-sci sci-ico" aria-label="Science"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6l-5.2 9.2A2 2 0 0 0 6.5 21h11a2 2 0 0 0 1.7-2.8L14 9V3"/><path d="M7.4 15h9.2"/></svg></a></span>
@@ -55,13 +59,13 @@
         <div class="float" id="fan">
         </div>
         <div class="hero-copy">
-          <span class="ps-kicker" data-presale-live="Out now">Presale · now open</span>
-          <h1 class="ps-h1">The drop is coming,<br>On your mark..</h1>
-          <p class="lede">The line is already forming, claim your box today.</p>
+          <span class="ps-kicker">Out now</span>
+          <h1 class="ps-h1">The drop is here.<br>On your mark.</h1>
+          <p class="lede">Four flavors, one tear-open shot. Fuel before, recover after.</p>
           <div class="hero-ctas">
-            <a href="#shop" class="btn btn-ink"><span data-presale-live="Shop the drop">Preorder now</span></a>
+            <a href="#shop" class="btn btn-ink"><span>Shop now</span></a>
           </div>
-          <p class="ps-land">First boxes ship <b>December 29</b>, just in time for your next PR.</p>
+          <p class="ps-land">Free shipping on every box, just in time for your next PR.</p>
         </div>
       </div>
     </div>
@@ -95,7 +99,7 @@
     <div class="sec">
       <div class="wrap">
         <div class="sec-head">
-          <div><span class="eyebrow">Preorder · ships 12.29</span><h2>Find your flavor.</h2></div>
+          <div><span class="eyebrow">Four flavors · free shipping</span><h2>Find your flavor.</h2></div>
           <a href="#shop" class="btn btn-ghost">Shop all</a>
         </div>
         <div class="home-flv" id="homeFlavors"></div>
@@ -239,6 +243,31 @@
       </div>
     </div>
 
+    <!-- REVIEWS: hidden until there is real content. Featured quote: config.js → reviews.featured.
+         Star ratings + review cards: Judge.me (config.js → reviews.judgeme). See SHOPIFY_SETUP.md → Reviews. -->
+    <div class="sec" id="homeReviews" style="padding-top:0" hidden>
+      <div class="wrap">
+        <div class="sec-head">
+          <div><span class="eyebrow">Reviews</span><p class="lede" style="max-width:none">What athletes say after their first box.</p></div>
+        </div>
+        <div class="fq" id="fqBlock" hidden>
+          <div class="fq-photo" id="fqPhoto"></div>
+          <div class="fq-copy">
+            <span class="fq-mark" aria-hidden="true">&ldquo;</span>
+            <blockquote class="fq-quote" id="fqQuote"></blockquote>
+            <p class="fq-para" id="fqPara"></p>
+            <div class="fq-who">
+              <div><b id="fqName"></b><small id="fqRole"></small></div>
+              <a href="#shop" class="btn btn-ink">Shop now</a>
+            </div>
+          </div>
+        </div>
+        <div class="rv-jdgm" id="rvJudgeme" hidden>
+          <div class="jdgm-carousel-wrapper"><h2 class="jdgm-carousel-title">Featured reviews</h2><a href="#shop" class="jdgm-all-reviews-rating-wrapper"><div data-score="" class="jdgm-all-reviews-rating"></div> from <span class="jdgm-all-reviews-count"></span> reviews</a></div>
+        </div>
+      </div>
+    </div>
+
     <div class="sec" style="padding-top:0">
       <div class="wrap">
         <div class="band">
@@ -279,7 +308,7 @@
         <div class="sb-hero-copy">
           <span class="eyebrow">ORGO Subscription · Auto-delivery</span>
           <h1>Save on every box.<br>Never run out.</h1>
-          <p>First box ships December 29 at the presale price. Every box after that is <span class="js-pct">15</span>% off, with free shipping. Cancel any time.</p>
+          <p>Your first box ships at today&rsquo;s price. Every box after that is <span class="js-pct">15</span>% off, with free shipping. Cancel any time.</p>
           <div class="sb-hero-price">
             <span class="from">From</span><b class="num js-s12">$34.99</b><s class="num js-r12">$41.49</s><span class="per">per box from box 2</span><span class="sb-off"><span class="js-pct">15</span>% off</span>
           </div>
@@ -367,6 +396,15 @@
         </div>
       </div>
 
+      <!-- WHAT THE EXPERTS SAY: hidden until real, approved quotes are added in config.js → experts -->
+      <div class="xp sb-sec" id="xpSec" hidden>
+        <div class="sec-head">
+          <div><span class="eyebrow">Expert voices</span><h2>What the experts say.</h2></div>
+          <p class="lede">Dietitians, coaches and sports scientists on what goes into ORGO.</p>
+        </div>
+        <div class="xp-grid" id="xpGrid"></div>
+      </div>
+
       <div class="sci sb-sec">
         <div class="sci-card">
           <div class="facts-label">Supplement Facts</div>
@@ -396,7 +434,7 @@
           <details><summary>Is ORGO right for everyone?</summary><p>ORGO is formulated for athletes and active individuals: anyone who trains, competes or stays on the move and wants an easy boost on top of their regular meals. It's a supplement, not a meal replacement. Check with a healthcare professional before use if you are pregnant, nursing, taking medication, managing a medical condition, or underage/a minor. Contains fish (tilapia). Keep out of reach of children.</p></details>
           <details><summary>How is it packaged?</summary><p>Each shot comes in a thin, flexible pouch with a tear notch at the top. Pouches ship in boxes of 12 or 24.</p></details>
           <details><summary>Can I mix flavors?</summary><p>The Variety box has all four flavors. With a subscription you can pick the Variety box or a single flavor.</p></details>
-          <details><summary>How does the subscription work?</summary><p>Choose a 12 or 24-pouch box and a delivery interval of 4 or 6 weeks. Your first box ships December 29 at the presale price (<span class="js-p12">$36.99</span> or <span class="js-p24">$49.99</span>). From your second box on, you pay the subscriber price, <span class="js-s12">$34.99</span> or <span class="js-s24">$46.99</span> per box, for as long as you stay, charged every 4 or 6 weeks, counted from when your first box ships. Shipping is always free. Change your flavor, size or timing, or cancel, at any time.</p></details>
+          <details><summary>How does the subscription work?</summary><p>Choose a 12 or 24-pouch box and a delivery interval of 4 or 6 weeks. Your first box is charged at today&rsquo;s price (<span class="js-p12">$36.99</span> or <span class="js-p24">$49.99</span>). From your second box on, you pay the subscriber price, <span class="js-s12">$34.99</span> or <span class="js-s24">$46.99</span> per box, for as long as you stay, charged every 4 or 6 weeks until you cancel. Shipping is always free. Change your flavor, size or timing, or cancel, at any time.</p></details>
           <details><summary>Where do you ship?</summary><p>Anywhere the athletes are. We ship worldwide, so wherever you train, race or play, your ORGO box can meet you there. Delivery times and any customs fees depend on your country and are shown at checkout.</p></details>
         </div>
       </div>
@@ -448,7 +486,89 @@
         <span class="eyebrow">From the team</span>
         <p id="abNote">We started ORGO because the little things decide the big days. Thanks for making us part of yours.</p>
         <b>— The ORGO team</b>
-        <div class="hero-ctas"><a href="#shop" class="btn btn-white">Preorder flavors</a><a href="#subscribe" class="btn btn-outline-w">Start your routine</a></div>
+        <div class="hero-ctas"><a href="#shop" class="btn btn-white">Shop flavors</a><a href="#subscribe" class="btn btn-outline-w">Start your routine</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section data-page="community" hidden>
+    <div class="wrap">
+      <div class="tm-hero">
+        <div class="tm-hero-copy">
+          <span class="eyebrow">ORGO Community · Teams, clubs &amp; athletes</span>
+          <h1>Fuel the whole roster.</h1>
+          <p>Wholesale pricing, roster samples and race-day supply for teams, clubs, gyms and events. One pouch per athlete, no coolers or mixing jugs.</p>
+          <div class="hero-ctas">
+            <a href="#community" class="btn btn-white" data-tjump="tmContact">Partner with us</a>
+            <a href="#community" class="btn btn-outline-w" data-tjump="tmTiers">See wholesale pricing</a>
+          </div>
+        </div>
+        <div class="tm-hero-vis" id="tmHeroVis"></div>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <div class="sb-sec">
+        <div class="sec-head">
+          <div><span class="eyebrow">Where ORGO shows up</span><h2>Built for game day, every day.</h2></div>
+          <p class="lede">A few of the places teams and communities already use pouch fuel.</p>
+        </div>
+        <div class="ex-grid" id="exGrid"></div>
+      </div>
+
+      <div class="sb-sec">
+        <div class="sec-head">
+          <div><span class="eyebrow">Why partner</span><h2>What your team gets.</h2></div>
+        </div>
+        <div class="bft-grid" id="bftGrid"></div>
+      </div>
+
+      <div class="sb-sec" id="tmTiers">
+        <div class="sec-head">
+          <div><span class="eyebrow">Wholesale</span><h2>Volume pricing.</h2></div>
+          <p class="lede">Priced per 24-pouch box. The more boxes per order, the lower the price per shot.</p>
+        </div>
+        <div class="tiers" id="tiers"></div>
+        <p class="note stats-note">Final pricing is confirmed per account. Larger orders and events, just ask.</p>
+      </div>
+
+      <div class="sb-sec tm-contact" id="tmContact">
+        <div class="tm-contact-l">
+          <span class="eyebrow">Reach out</span>
+          <h2>Let's talk about your team.</h2>
+          <div class="tm-steps" id="tmSteps"></div>
+          <div class="tm-mail">
+            <span class="eyebrow">Or email the partnerships team</span>
+            <div class="mail-row"><code id="tmEmail">community@orgofuel.com</code><button class="btn btn-ghost" id="copyMail" type="button">Copy</button></div>
+          </div>
+        </div>
+        <form class="panel tm-form" id="tmForm" name="team-inquiry" method="POST" data-netlify="true" netlify-honeypot="company">
+          <input type="hidden" name="form-name" value="team-inquiry">
+          <p hidden><label>Leave this empty<input name="company" tabindex="-1" autocomplete="off"></label></p>
+          <div class="frow">
+            <label for="tfName">Your name<input id="tfName" name="name" required placeholder="Jordan Lee"></label>
+            <label for="tfEmail">Email<input id="tfEmail" name="email" type="email" required placeholder="you@team.com"></label>
+          </div>
+          <label for="tfOrg">Team, club or organization<input id="tfOrg" name="organization" required placeholder="Riverside Run Club"></label>
+          <div class="frow">
+            <label for="tfType">I'm interested in<select id="tfType" name="interest"><option>Wholesale for my team</option><option>Club or gym retail</option><option>Event or race supply</option><option>Becoming an ambassador</option><option>Something else</option></select></label>
+            <label for="tfSize">Roster size<select id="tfSize" name="roster_size"><option>1–10</option><option>11–30</option><option>31–100</option><option>100+</option></select></label>
+          </div>
+          <label for="tfMsg">Tell us more<textarea id="tfMsg" name="message" rows="4" placeholder="Sport, season dates, how many pouches per week…"></textarea></label>
+          <button class="btn btn-ink" type="submit">Send inquiry</button>
+          <p class="note" id="tfNote">We reply within 2 business days.</p>
+        </form>
+      </div>
+
+      <div class="sb-sec tm-comm">
+        <div class="tm-comm-copy">
+          <span class="eyebrow">ORGO Community</span>
+          <h2>Train loud. Share it.</h2>
+          <p>The ORGO Community is the athletes, coaches and clubs who fuel with us. Ambassadors get product, early flavors and a code to share with their crew.</p>
+          <ul class="comm-perks" id="commPerks"></ul>
+          <div><a href="#community" class="btn btn-white" data-tjump="tmContact" data-amb="1">Apply to be an ambassador</a></div>
+        </div>
+        <div class="comm-wall" id="commWall"></div>
       </div>
     </div>
   </section>
@@ -461,7 +581,7 @@
         <form class="panel pf-gate-form" id="signupForm">
           <span class="eyebrow" id="suEyebrow">Join ORGO</span>
           <h1 id="suTitle">Create your profile.</h1>
-          <p class="lede" style="max-width:none" id="suLede">Track your preorder, shipping and order history in one place.</p>
+          <p class="lede" style="max-width:none" id="suLede">Track your orders, shipping and order history in one place.</p>
           <label for="suName" id="suNameRow">Name<input id="suName" required placeholder="Jordan Lee" autocomplete="name"></label>
           <label for="suEmail">Email<input id="suEmail" type="email" required placeholder="you@email.com" autocomplete="email"></label>
           <label for="suPass">Password<input id="suPass" type="password" required minlength="6" placeholder="At least 6 characters" autocomplete="new-password"></label>
@@ -609,7 +729,7 @@
   <div class="wrap">
     <div>
       <a href="#home" class="logo logo-foot" aria-label="ORGO home"><img src="assets/img/orgo-logo.png" alt="ORGO" class="logo-img"></a>
-      <p style="color:var(--muted);margin-top:12px;max-width:34ch">Get a reminder before the 12.29 drop, plus new flavors first.</p>
+      <p style="color:var(--muted);margin-top:12px;max-width:34ch">New flavors, restocks and member-only offers first.</p>
       <form class="newsletter" id="news">
         <label for="newsEmail" style="position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap">Email</label>
         <input id="newsEmail" type="email" placeholder="you@email.com" required autocomplete="email">
@@ -625,7 +745,7 @@
       <div class="socials" aria-label="ORGO on social media"><a class="soc" data-social="instagram" href="#" target="_blank" rel="noopener" aria-label="ORGO on Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="17.4" cy="6.6" r="1.2" fill="currentColor"/></svg></a><a class="soc" data-social="tiktok" href="#" target="_blank" rel="noopener" aria-label="ORGO on TikTok" title="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.2 3h2.9c.3 2.2 1.7 3.7 3.9 4v2.9c-1.5 0-2.8-.4-3.9-1.1v6.4c0 3.3-2.6 5.8-5.9 5.8S5.4 18.5 5.4 15.2c0-3.3 2.6-5.9 5.9-5.9.3 0 .6 0 .9.1v3c-.3-.1-.6-.2-.9-.2-1.6 0-2.9 1.3-2.9 3s1.3 2.9 2.9 2.9 2.9-1.3 2.9-2.9V3Z" fill="currentColor"/></svg></a><a class="soc" data-social="pinterest" href="#" target="_blank" rel="noopener" aria-label="ORGO on Pinterest" title="Pinterest"><svg viewBox="-1.5 -1.5 27 27" aria-hidden="true"><path fill="currentColor" d="M12.017 0C5.396 0 .029 5.367.029 11.987c0 5.079 3.158 9.417 7.618 11.162-.105-.949-.199-2.403.041-3.439.219-.937 1.406-5.957 1.406-5.957s-.359-.72-.359-1.781c0-1.663.967-2.911 2.168-2.911 1.024 0 1.518.769 1.518 1.688 0 1.029-.653 2.567-.992 3.992-.285 1.193.6 2.165 1.775 2.165 2.128 0 3.768-2.245 3.768-5.487 0-2.861-2.063-4.869-5.008-4.869-3.41 0-5.409 2.562-5.409 5.199 0 1.033.394 2.143.889 2.741.099.12.112.225.085.345-.09.375-.293 1.199-.334 1.363-.053.225-.172.271-.401.165-1.495-.69-2.433-2.878-2.433-4.646 0-3.776 2.748-7.252 7.92-7.252 4.158 0 7.392 2.967 7.392 6.923 0 4.135-2.607 7.462-6.233 7.462-1.214 0-2.354-.629-2.758-1.379l-.749 2.848c-.269 1.045-1.004 2.352-1.498 3.146 1.123.345 2.306.535 3.55.535 6.607 0 11.985-5.365 11.985-11.987C23.97 5.39 18.592.026 11.985.026L12.017 0z"/></svg></a><a class="soc" data-social="facebook" href="#" target="_blank" rel="noopener" aria-label="ORGO on Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.6 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.5-1.5h1.6V4.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H8v3h2.5V21h3.1Z" fill="currentColor"/></svg></a></div>
     </div>
     <div><h4>Shop</h4><ul><li><a href="#shop">All flavors</a></li><li><a href="#flavor-variety">Variety box</a></li><li><a href="#subscribe">Refuel</a></li><li><a href="#profile">My account</a></li></ul></div>
-    <div><h4>Learn</h4><ul><li><a href="#about">About ORGO</a></li><li><a href="#science">What's inside</a></li><li><a href="#science">FAQ</a></li></ul></div>
+    <div><h4>Learn</h4><ul><li><a href="#about">About ORGO</a></li><li><a href="#community">Community &amp; wholesale</a></li><li><a href="#science">What's inside</a></li><li><a href="#science">FAQ</a></li></ul></div>
     <div><h4>Policies</h4><ul id="footPolicies"><li><a href="#policy-refund">Refund policy</a></li><li><a href="#policy-shipping">Shipping policy</a></li><li><a href="#policy-subscription">Subscription policy</a></li><li><a href="#policy-privacy">Privacy policy</a></li><li><a href="#policy-terms">Terms of service</a></li><li><a href="#policy-contact">Contact</a></li></ul></div>
     <div class="fine"><span class="fda-foot">*These statements have not been evaluated by the Food and Drug Administration. This product is not intended to diagnose, treat, cure, or prevent any disease.</span><span>© 2026 ORGO</span><span><a href="mailto:community@orgofuel.com">community@orgofuel.com</a></span></div>
   </div>
@@ -642,12 +762,12 @@
 <div class="mscrim" id="mscrim"></div>
 <nav class="mmenu" id="mmenu" aria-label="Menu" aria-hidden="true">
   <div class="mm-head"><a class="mm-logo" href="#home" aria-label="ORGO home"></a><button class="x" id="menuClose" type="button" aria-label="Close menu">×</button></div>
-  <div class="mm-links"><a href="#profile" data-nav="profile" style="--fa:#ff2e7e;--fb:#7b3fe4"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.4 4.2-7 8-7s7 2.6 8 7"/></svg></i><span><b>Profile</b><small>Orders, tracking &amp; account</small></span><em aria-hidden="true">→</em></a><a href="#shop" data-nav="shop" style="--fa:#ff4d2e;--fb:#ffae3d"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M7 6h10M7 18h10"/></svg></i><span><b>Shop all</b><small>Four flavors, 12 or 24</small></span><em aria-hidden="true">→</em></a><a href="#subscribe" data-nav="subscribe" style="--fa:#22c09b;--fb:#ffd60a"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg></i><span><b>Refuel</b><small>Save 10% on every box</small></span><em aria-hidden="true">→</em></a><a href="#science" data-nav="science" style="--fa:#2f6bff;--fb:#a678ff"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6l-5.2 9.2A2 2 0 0 0 6.5 21h11a2 2 0 0 0 1.7-2.8L14 9V3"/><path d="M7.4 15h9.2"/></svg></i><span><b>Science</b><small>What's inside each pouch</small></span><em aria-hidden="true">→</em></a><a href="#about" data-nav="about" style="--fa:#ffb020;--fb:#ff6a3d"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10Z"/></svg></i><span><b>About ORGO</b><small>How it started</small></span><em aria-hidden="true">→</em></a></div>
+  <div class="mm-links"><a href="#profile" data-nav="profile" style="--fa:#ff2e7e;--fb:#7b3fe4"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.4 4.2-7 8-7s7 2.6 8 7"/></svg></i><span><b>Profile</b><small>Orders, tracking &amp; account</small></span><em aria-hidden="true">→</em></a><a href="#shop" data-nav="shop" style="--fa:#ff4d2e;--fb:#ffae3d"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M7 6h10M7 18h10"/></svg></i><span><b>Shop all</b><small>Four flavors, 12 or 24</small></span><em aria-hidden="true">→</em></a><a href="#subscribe" data-nav="subscribe" style="--fa:#22c09b;--fb:#ffd60a"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg></i><span><b>Refuel</b><small>Save 10% on every box</small></span><em aria-hidden="true">→</em></a><a href="#science" data-nav="science" style="--fa:#2f6bff;--fb:#a678ff"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6l-5.2 9.2A2 2 0 0 0 6.5 21h11a2 2 0 0 0 1.7-2.8L14 9V3"/><path d="M7.4 15h9.2"/></svg></i><span><b>Science</b><small>What's inside each pouch</small></span><em aria-hidden="true">→</em></a><a href="#community" data-nav="community" style="--fa:#e8386d;--fb:#ffa15c"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 19c.6-3 2.8-5 5.5-5s4.9 2 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2c2.4-.3 4.4 1.3 5 4.3"/></svg></i><span><b>Community</b><small>Teams, clubs &amp; athletes</small></span><em aria-hidden="true">→</em></a><a href="#about" data-nav="about" style="--fa:#ffb020;--fb:#ff6a3d"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10Z"/></svg></i><span><b>About ORGO</b><small>How it started</small></span><em aria-hidden="true">→</em></a></div>
   <a href="#subscribe" class="mm-promo"><span class="eyebrow">Subscribe &amp; save</span><b>Save <span class="js-pct">15</span>% on every box from box 2.</b><small>Free shipping · change or cancel any time</small></a>
 </nav>
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" aria-label="Cart">
-  <div class="d-head"><h3>Your preorder</h3><button class="x" id="closeCart" aria-label="Close cart">×</button></div>
+  <div class="d-head"><h3>Your cart</h3><button class="x" id="closeCart" aria-label="Close cart">×</button></div>
   <div class="d-body" id="cartBody"></div>
   <div class="d-foot" id="cartFoot"></div>
 </aside>
@@ -655,13 +775,14 @@
 
 <div class="sub-tab" id="subTab"><a href="#subscribe" class="sub-tab-go" id="subTabGo">Subscribe &amp; save <span class="js-pmax">15</span>%</a><button type="button" class="sub-tab-x" id="subTabX" aria-label="Hide offer">×</button></div>
 
-<script src="assets/js/config.js?v=174"></script>
-<script src="assets/js/shopify.js?v=168"></script>
+<script src="assets/js/config.js?v=196"></script>
+<script src="assets/js/shopify.js?v=196"></script>
 <script src="assets/js/shopify-account.js?v=181"></script>
-<script src="assets/js/survey.js?v=168"></script>
-<script src="assets/js/presale.js?v=171"></script>
-<script src="assets/js/policies.js?v=172"></script>
-<script src="assets/js/app.js?v=195"></script>
+<script src="assets/js/survey.js?v=196"></script>
+<script src="assets/js/presale.js?v=196"></script>
+<script src="assets/js/policies.js?v=196"></script>
+<script src="assets/js/app.js?v=200"></script>
+<script src="assets/js/reviews.js?v=1"></script>
 <script type="module" src="assets/js/hero-boxes.js?v=168"></script>
 </body>
 </html>

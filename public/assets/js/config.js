@@ -44,7 +44,7 @@ window.ORGO_CONFIG = {
     // When the drop happens (the countdown counts down to this moment). 12:00 AM Eastern on December 29, 2026.
     launchAt: '2026-12-29T00:00:00-05:00',
     dropLabel: '12.29',
-    shipNote: 'Ships December 29',          // shown on product page, cart and attached to every order line
+    shipNote: '',                           // launch: no ship-date note (presale used 'Ships December 29' on every order line)
     // Hero background photo. Leave empty to show the placeholder; set to e.g. 'assets/img/hero.jpg' once you have it.
     heroImage: ''
   },
@@ -78,13 +78,30 @@ window.ORGO_CONFIG = {
      Works once the Netlify environment variables in SHOPIFY_SETUP.md are set. */
   waitlistEndpoint: '/api/waitlist',
 
+  /* ---------- Reviews (home page + product pages) ----------
+     Star ratings and written reviews come from the Judge.me app in Shopify (see SHOPIFY_SETUP.md → Reviews).
+     judgeme.publicToken: Judge.me → Settings → Integrations → View API token → PUBLIC token (never the private one).
+     Empty = no ratings shown anywhere (the home Reviews section stays hidden unless `featured` is filled).
+     featured: one athlete quote for the home page. Only use a real person who approved the exact words.
+       { quote: 'Short headline quote', text: 'Longer paragraph', name: 'First Last', role: 'Professional · Tennis', photo: 'assets/img/athlete.jpg' } */
+  reviews: {
+    judgeme: { shopDomain: 'b00p1g-jc.myshopify.com', publicToken: '' },
+    featured: null
+  },
+
+  /* ---------- What the experts say (Science page) ----------
+     Hidden until you add real quotes from experts who agreed to be featured. Note any paid relationship in `credential`.
+     Up to 3 work best. Example:
+       { tag: 'SPORTS DIETITIAN', name: 'Dr. Jane Doe', credential: 'Registered dietitian, CSSD', quote: 'The quote, word for word.', photo: 'assets/img/expert-jane.jpg' } */
+  experts: [],
+
   /* ---------- Pre-checkout survey ----------
-     Shown once, right after the customer taps "Claim my preorder" and before Shopify checkout opens.
+     Shown once, right after the customer taps "Checkout" and before Shopify checkout opens.
      Every question is one tap and can be skipped. Answers are saved on the Shopify order (Order → Additional details)
      as order attributes, so every answer is tied to a real purchase. Edit freely; keep it to 3–5 questions. */
   survey: {
     enabled: true,
-    title: 'Help us build your drop',
+    title: 'Help us get to know you',
     subtitle: '4 quick taps. Skip any time.',
     questions: [
       { key: 'Sport', q: 'What do you train for?',

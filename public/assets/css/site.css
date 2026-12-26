@@ -2261,3 +2261,51 @@ model-viewer.mv-wait.mv-in { opacity: 1; }
   #homeFlavors .card:nth-child(3) { order: 4; }
   #homeFlavors .card:nth-child(4) { order: 3; }
 }
+
+/* reviews (Judge.me) */
+.rv-jdgm { margin-top: 18px; }
+.fq + .rv-jdgm { margin-top: 28px; }
+.fq-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pdp-stars { margin: -4px 0 10px; min-height: 0; }
+.pdp-reviews { grid-column: 1 / -1; margin-top: clamp(28px, 4vw, 56px); }
+.xq-av img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block; }
+
+/* Shipping notice bar (top of every page) */
+.ship-bar { --bar-h: 36px; position: relative; z-index: 41; height: var(--bar-h); display: flex; align-items: center; justify-content: center; padding: 0 16px; background: var(--ink, #0d1020); color: #fff; font-size: 13px; line-height: 1; letter-spacing: .01em; text-align: center; white-space: nowrap; overflow: hidden; }
+.ship-bar b { font-weight: 700; }
+.ship-bar .sb-short { display: none; }
+@media (max-width: 820px) {
+  .ship-bar { --bar-h: 32px; font-size: 12px; }
+  .ship-bar .sb-long { display: none; }
+  .ship-bar .sb-short { display: inline; }
+  .top, .top.scrolled { top: calc(env(safe-area-inset-top, 0px) + 32px); }
+  .mob-left { top: calc(env(safe-area-inset-top, 0px) + 10px + var(--bar-vis, 0px)); }
+}
+
+/* "What your team gets": compact cards on desktop/tablet (same colors, about half the height) */
+@media (min-width: 821px) {
+  .bft-grid { gap: 14px; }
+  .bft { position: relative; min-height: 0; padding: 20px 22px 22px; border-radius: 22px; gap: 6px; box-shadow: 5px 6px 0 -1px var(--c3), 0 28px 36px -30px color-mix(in srgb, var(--c3) 70%, transparent); }
+  .bft .ico { position: absolute; top: 16px; right: 16px; width: 34px; height: 34px; }
+  .bft .ico svg { width: 16px; height: 16px; }
+  .bft .big { font-size: clamp(1.8rem, 2.4vw, 2.3rem); margin: 0 44px 2px 0; line-height: 1; }
+  .bft h3 { font-size: 1rem; }
+  .bft p { font-size: .84rem; line-height: 1.4; }
+}
+
+/* "Train loud. Share it." photo collage (replaces the 6 gradient tiles) */
+.comm-wall { display: block; position: relative; aspect-ratio: 1.5; width: 100%; }
+.comm-wall figure { position: absolute; left: var(--l); top: var(--t); width: var(--w); aspect-ratio: var(--ar); margin: 0; padding: 0; border: 5px solid #fff; border-radius: 18px; overflow: hidden; background: #fff; rotate: var(--r); box-shadow: 0 18px 34px -16px rgba(0,0,0,.6); transition: transform .4s var(--ease); }
+.comm-wall figure img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 13px; }
+@media (hover: hover) { .comm-wall figure:hover { transform: translateY(-4px) scale(1.03); z-index: 2; } }
+@media (max-width: 820px) {
+  .comm-wall { display: block; margin-top: 8px; }
+  .comm-wall figure { border-width: 3px; border-radius: 12px; }
+  .comm-wall figure img { border-radius: 9px; }
+}
+
+/* collage: no white frame; desktop: sit lower, centered against the text column */
+.comm-wall figure { border: 0; background: none; border-radius: 16px; box-shadow: 0 20px 36px -18px rgba(0,0,0,.75); }
+.comm-wall figure img { border-radius: 16px; }
+@media (min-width: 821px) { .comm-wall { align-self: center; margin-top: clamp(16px, 2.4vw, 36px); } }
+@media (max-width: 820px) { .comm-wall figure, .comm-wall figure img { border-radius: 10px; } }
