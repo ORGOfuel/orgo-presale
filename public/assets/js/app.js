@@ -15,7 +15,7 @@ const ALL = [...F, VARIETY];
 const byId = id => ALL.find(f => f.id === id);
 // REG = regular price (shown crossed out) · PRICE = one-time price · SUBP = subscription price
 // With Shopify connected: REG = variant "compare-at price", PRICE = variant price, SUBP = selling plan price.
-const REG = { 12: 41.49, 24: 55.99 };
+const REG = { 12: 36.99, 24: 49.99 };   // = one-time price: no crossed-out "compare-at" discount on one-time orders
 const PRICE = { 12: 36.99, 24: 49.99 };
 const SUBP = { 12: 34.99, 24: 46.99 };
 // the percentages we advertise (each real saving is this or a little more)
@@ -23,6 +23,8 @@ const SUB_PCT = 15;
 const subPct = () => SUB_PCT;
 const pctMax = () => SUB_PCT;
 // one-time saving vs the crossed-out price, worked out from the real prices (0 when there is no compare-at price)
+const FREE_SHIP_MIN = 60;   // free shipping threshold for one-time orders (subscriptions always ship free). Match it in Shopify → Settings → Shipping.
+const was = (r, p) => r > p + 0.004 ? `<s>${money(r)}</s>` : '';   // crossed-out price only when there is a real discount
 const offPct = n => REG[n] > PRICE[n] ? Math.round((1 - PRICE[n] / REG[n]) * 100) : 0;
 // Every price or "save X%" shown in plain text follows the real prices (which the admin can change)
 function fillPrices() {
@@ -77,7 +79,7 @@ function pouchHTML(f, cls = '') {
         <text class="it" x="15" y="150.6" font-size="16.4" textLength="70.8" lengthAdjust="spacingAndGlyphs">ATHLETES</text>
         <text class="bd" x="15.3" y="157.6" font-size="4.6" textLength="70.6" lengthAdjust="spacingAndGlyphs">All-in-one for pre- &amp; post-training,</text>
         <text class="bd" x="15.4" y="162.7" font-size="4.6" textLength="44.5" lengthAdjust="spacingAndGlyphs">games and workouts.</text>
-        <text class="cn" x="12.5" y="176.4" font-size="3.6" font-weight="500" textLength="74.3" lengthAdjust="spacingAndGlyphs">ORGANIC PROTEIN  •  CREATINE MONOHYDRATE</text>
+        <text class="cn" x="19.1" y="176.4" font-size="3.6" font-weight="500" textLength="61.1" lengthAdjust="spacingAndGlyphs">PROTEIN  •  CREATINE MONOHYDRATE</text>
         <text class="cn" x="18.7" y="182.16" font-size="3.6" font-weight="500" textLength="62.5" lengthAdjust="spacingAndGlyphs">SODIUM  •  MAGNESIUM  •  POTASSIUM</text>
         <rect x="12.5" y="186.45" width="74.9" height="11.65" rx="1.7" fill="#fff"/>
         <text class="pl" x="17.3" y="195.4" font-size="8.6" textLength="65.6" lengthAdjust="spacingAndGlyphs">Sugar FREE  |  0 CAFFEINE</text>
@@ -295,6 +297,14 @@ requestAnimationFrame(tick);
 
 /* ---------- steps + packs ---------- */
 function renderPacks() {
+// home: pouch in the "one shot vs. the usual stack" card
+{ const v = $('#vsPouch'); if (v) v.innerHTML = pouchHTML(F[0], 'idle'); }
+// home buttons that open the Community page at a section (tiers / contact form)
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-goto]'); if (!a) return;
+  e.preventDefault(); location.hash = 'community';
+  setTimeout(() => { const t = document.getElementById(a.dataset.goto); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 450);
+});
 $('#packs').innerHTML = [12, 24].map(n => {
   const row = (k) => Array.from({ length: 12 }, (_, i) => { const f = F[(i + k) % 4]; return `<span style="--fa:${f.a};--fb:${f.b};--h:${88 + ((i * 37 + k * 11) % 13)}%"></span>`; }).join('');
   const best = n === 24, full = PRICE[12] * 2, save = full - PRICE[24];
@@ -362,7 +372,7 @@ function renderShop() {
     return `<article class="card${fx ? ' has-photo' : ''}" style="${fvars(f)}">
       <a class="card-vis" href="#flavor-${f.id}" data-size="${n}" aria-label="${f.name}">${vis}</a>
       <div class="card-body">
-        <div class="row card-head"><div class="card-ttl"><h3>${f.name}</h3><span class="per">${n} POUCHES</span></div><span class="price num">${money(PRICE[n])}<s>${money(REG[n])}</s></span></div>
+        <div class="row card-head"><div class="card-ttl"><h3>${f.name}</h3><span class="per">${n} POUCHES</span></div><span class="price num">${money(PRICE[n])}${was(REG[n], PRICE[n])}</span></div>
         <p>${f.note}</p>
         <div class="actions"><a class="btn btn-ink" href="#flavor-${f.id}" data-size="${n}">Shop now</a><a class="btn btn-ghost" href="#flavor-${f.id}" data-size="${n}">Details</a></div>
       </div></article>`; }).join('');
@@ -389,7 +399,7 @@ $('#homeFlavors').innerHTML = HOME_FLV.map(h => { const f = h.id === 'variety' ?
     ${f.id === BEST_SELLER ? '<span class="best-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z" fill="currentColor"/></svg>BEST SELLER</span>' : ''}
     <a class="card-vis" href="#flavor-${f.id}" data-size="${n}" aria-label="${f.name}">${h.img ? `<img class="card-photo" src="${h.img}" alt="${h.alt}" loading="lazy" draggable="false">` : mvHTML(f, 'mv-card', 'disable-zoom')}</a>
     <div class="card-body">
-      <div class="row"><h3>${f.name}</h3><span class="price num">${money(PRICE[n])}<s>${money(REG[n])}</s></span></div>
+      <div class="row"><h3>${f.name}</h3><span class="price num">${money(PRICE[n])}${was(REG[n], PRICE[n])}</span></div>
       <div class="actions"><a class="btn btn-ink" href="#flavor-${f.id}" data-size="${n}">Shop now</a></div>
       <a class="learn" href="#flavor-${f.id}" data-size="${n}">Learn more</a>
     </div></article>`; }).join('');
@@ -400,7 +410,7 @@ $$('#homeFlavors [data-size]').forEach(a => a.addEventListener('click', () => { 
 renderHomeFlavors();
 
 /* ---------- PRODUCT ---------- */
-let pd = { size: 12, sub: true, cad: 4, qty: 1 };
+let pd = { size: 12, sub: false, cad: 4, qty: 1 };   // product page opens on "Buy once"
 // Variety: the four real 3D pouches layered in a fan (same models + lighting as the single-flavor cards)
 const FAN_ORDER = ['wild-berries', 'blood-orange', 'blue-pomegranate', 'lemonade'];
 function varietyFan(cls = '') {
@@ -433,11 +443,11 @@ function renderPDP(id) {
       <span class="crumb"><a href="#shop">Shop</a> / ${f.name}</span>
       <h1>${f.name}</h1>
       <p class="lede" style="max-width:44ch">${f.note} ${f.id === 'variety' ? 'Box splits evenly across all four flavors.' : 'Each pouch is a 20 mL sport nutrition shot.'}</p>
-      <div class="pdp-price num">${money(now)}<s>${money(base)}</s><small>${money(now / (pd.size * pd.qty))} PER SHOT</small></div>${pd.sub ? `<p class="pdp-then">Then <b>${money(SUBP[pd.size])}</b> per box from your 2nd box, ${SUB_PCT}% off for as long as you stay.</p>` : ''}
+      <div class="pdp-price num">${money(now)}${was(base, now)}<small>${money(now / (pd.size * pd.qty))} PER SHOT</small></div>${pd.sub ? `<p class="pdp-then">Then <b>${money(SUBP[pd.size])}</b> per box from your 2nd box, ${SUB_PCT}% off for as long as you stay.</p>` : ''}
       <div class="opt"><span class="eyebrow"><span>Flavor</span><span>${f.name}</span></span>
         <div class="swatches">${F.concat([VARIETY]).map(x => `<a href="#flavor-${x.id}" class="swatch${x.id === 'variety' ? ' sw-var' : ''}${x.id === f.id ? ' on' : ''}" style="--fa:${x.a};--fb:${x.b}" aria-label="${x.id === 'variety' ? 'Variety' : x.name}" title="${x.id === 'variety' ? 'Variety' : x.name}"></a>`).join('')}</div></div>
       <div class="opt"><span class="eyebrow">Pack size</span>
-        <div class="choices">${[12, 24].map(n => `<button class="choice${pd.size === n ? ' on' : ''}" data-ps="${n}"><b>${n} pouches</b><span>${pd.sub ? `${money(PRICE[n])}, then ${money(SUBP[n])}` : `${money(PRICE[n])} · ${money(PRICE[n] / n)}/shot`}</span></button>`).join('')}</div></div>
+        <div class="choices">${[12, 24].map(n => `<button class="choice${pd.size === n ? ' on' : ''}" data-ps="${n}"><b>${n} pouches</b><span>${money(PRICE[n] / n)}/shot</span></button>`).join('')}</div></div>
       <div class="opt"><span class="eyebrow">Purchase</span>
         <div class="choices">
           <button class="choice${!pd.sub ? ' on' : ''}" data-sub="0"><b>Buy once</b><span>${money(PRICE[pd.size])}</span>${offPct(pd.size) ? `<span class="tag">${offPct(pd.size)}% OFF</span>` : ''}</button>
@@ -552,7 +562,7 @@ function renderSub() {
     <tr><td>12-pouch box</td><td>${money(REG[12])}</td><td class="sub">${money(SUBP[12])}</td></tr>
     <tr><td>24-pouch box</td><td>${money(REG[24])}</td><td class="sub">${money(SUBP[24])}</td></tr>
     <tr><td>Price per shot</td><td>${money(REG[24] / 24)} – ${money(REG[12] / 12)}</td><td class="sub">${money(SUBP[24] / 24)} – ${money(SUBP[12] / 12)}</td></tr>
-    <tr><td>Shipping</td><td>Free</td><td class="sub">Always free</td></tr>
+    <tr><td>Shipping</td><td>Free over $${FREE_SHIP_MIN}</td><td class="sub">Always free</td></tr>
     <tr><td>Yearly savings (24-pouch, every ${sbCad} wk)</td><td class="no">—</td><td class="sub">${y(24)}</td></tr>
     <tr><td>Change or cancel online</td><td class="no">—</td><td class="sub yes">Yes</td></tr>
     <tr><td>Early access to new flavors</td><td class="no">—</td><td class="sub yes">Yes</td></tr></tbody>`;
@@ -617,7 +627,7 @@ function buildScience() {
   if ($('#stats').children.length) return;
   const S = [
     { k: 'ELECTROLYTES', sup: '1,2', ico: 'drop', num: '236', unit: 'mg', head: 'Sodium, potassium & magnesium', body: 'Sodium helps your body hold on to the water you drink after exercise. ORGO is a 20 mL shot, so take it with water.', src: 'Research: sodium-containing drinks improve fluid retention after exercise.', viz: mgViz(), c1: '#22c09b', c2: '#ffe04a', c3: '#12896b', ang: '215deg', end: '58%' },
-    { k: 'ORGANIC PROTEIN', sup: '3,4', ico: 'joint', words: 'Tendon adaptation', head: 'Collagen peptides + training', body: 'In a 14-week trial of 50 active men doing heavy resistance training, 5 g a day of collagen peptides increased patellar tendon size more than placebo. Strength gains were similar in both groups.', src: 'Studied: 5 g a day · ORGO: 4 g per pouch, 8 g in two', viz: collagenViz(), c1: '#e8386d', c2: '#ffa15c', c3: '#b0244f' },
+    { k: 'PROTEIN', sup: '3,4', ico: 'joint', words: 'Tendon adaptation', head: 'Collagen peptides + training', body: 'In a 14-week trial of 50 active men doing heavy resistance training, 5 g a day of collagen peptides increased patellar tendon size more than placebo. Strength gains were similar in both groups.', src: 'Studied: 5 g a day · ORGO: 4 g per pouch, 8 g in two', viz: collagenViz(), c1: '#e8386d', c2: '#ffa15c', c3: '#b0244f' },
     { k: 'CREATINE', sup: '5,6', ico: 'bolt', num: '+5', unit: '%', head: 'Mean sprint power', body: 'In a 6-week double-blind trial, recreational cyclists taking a creatine-electrolyte supplement raised mean sprint power by 5% and peak power by 4%. The placebo group showed no matching change.', src: 'Most creatine research uses 3–5 g a day · ORGO: 300 mg per pouch', viz: barsViz(.05, 'Before', '6 weeks'), c1: '#2f4fe0', c2: '#7fa6ff', c3: '#2238a8' }
   ];
   $('#stats').innerHTML = S.map((s, i) => `<article class="stat" style="--c1:${s.c1};--c2:${s.c2};--c3:${s.c3};${s.ang ? `--ang:${s.ang};--end:${s.end};` : ''}">
@@ -628,7 +638,7 @@ function buildScience() {
       <p class="stat-src">${s.src}</p>
       <div class="stat-viz">${s.viz}</div>
     </article>`).join('');
-  const chips = [['Organic protein', 'joint', 'L', '61%', 2, 'Joints', '16px', '#b0244f'], ['Electrolytes', 'drop', 'R', '37%', 3, 'Hydration', '30px', '#12896b'], ['Creatine', 'bolt', 'R', '62%', 1, 'Power', '44px', '#2238a8']];
+  const chips = [['Protein', 'joint', 'L', '61%', 2, 'Joints', '16px', '#b0244f'], ['Electrolytes', 'drop', 'R', '37%', 3, 'Hydration', '30px', '#12896b'], ['Creatine', 'bolt', 'R', '62%', 1, 'Power', '44px', '#2238a8']];
   $('#sciOrbit').insertAdjacentHTML('beforeend', `<div class="op"><div class="floaty">${pouchHTML(F[2], 'idle')}</div></div>` +
     chips.map((c, i) => `<span class="chip ${c[2]}" style="--t:${c[3]};--dx:${c[6]};--d0:${(.2 + i * .15).toFixed(2)}s;--fa:${c[7]}"><i>${sic(c[1], c[7])}</i><span><b>${c[0]}</b><small>${c[5]}</small></span></span>`).join(''));
   if (!reduce && 'IntersectionObserver' in window) {
@@ -661,9 +671,6 @@ const TICON = {
 const tic = (k, c = '#ffffff') => `<svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TICON[k]}</svg>`;
 function buildTeams() {
   if ($('#exGrid').children.length) return;
-  $('#tmHeroVis').innerHTML =
-    [['-8%', '36%', '-12deg', 'clamp(66px, 6.8vw, 96px)', 0, '0s'], ['-12%', '78%', '12deg', 'clamp(42px, 4.2vw, 60px)', 3, '-2s']]
-      .map(p => `<div class="hp" style="--l:${p[0]};--t:${p[1]};--r:${p[2]};--pw:${p[3]};--d:${p[5]}"><div class="floaty">${pouchHTML(F[p[4]], 'idle')}</div></div>`).join('');
   const EX = [
     ['run', 'RUN CLUBS', 'Group long runs', 'One pouch per runner at the halfway water stop. Fits in any shorts pocket.', 'linear-gradient(150deg, #A2A1D7, #FFF7EC)', 0, 'run-clubs', 'Runners in a group long run'],
     ['ball', 'TEAM SPORTS', 'Halftime fuel', 'Soccer, basketball, lacrosse. Hand out at the bench, no shaker bottles.', 'linear-gradient(150deg, #7fa6ff, #2f4fe0)', 2, 'team-sports', 'Youth hockey team huddled at the net'],
@@ -764,15 +771,15 @@ function renderCart() {
       const desc = l.custom ? F.map((x, j) => l.mix[j] ? `${l.mix[j]} ${x.name}` : '').filter(Boolean).join(', ') : `${l.size} pouches`;
       return `<div class="line" style="--fa:${f.a};--fb:${f.b}"><span class="line-pouch">${pouchHTML(f)}</span>
         <div style="min-width:0"><b>${l.custom ? 'Custom box' : f.name} · ${l.size}</b><small>${desc}</small><small>${l.sub ? `Subscription · every ${l.cad} weeks${offPct(l.size) ? ` · −${offPct(l.size)}% now` : ''}, then ${money(renewPrice(l))} (−${SUB_PCT}%) from box 2` : `One-time purchase${offPct(l.size) ? ` · −${offPct(l.size)}%` : ''}`}</small></div>
-        <div class="r"><span>${money(linePrice(l))} <s class="ps-was">${money(REG[l.size] * l.qty)}</s></span><div class="qty"><button data-cq="${i}" data-d="-1" aria-label="Fewer">−</button><output>${l.qty}</output><button data-cq="${i}" data-d="1" aria-label="More">+</button></div></div></div>`; }).join('');
+        <div class="r"><span>${money(linePrice(l))} ${was(REG[l.size] * l.qty, linePrice(l)).replace('<s>', '<s class="ps-was">')}</span><div class="qty"><button data-cq="${i}" data-d="-1" aria-label="Fewer">−</button><output>${l.qty}</output><button data-cq="${i}" data-d="1" aria-label="More">+</button></div></div></div>`; }).join('');
     const hasSub = cart.some(l => l.sub);
-    const ship = 0;   // free shipping on every order
-    $('#cartFoot').innerHTML = `<div style="display:flex;justify-content:space-between;color:var(--muted)" class="num"><span>Shipping</span><span>${ship ? money(ship) : 'Free'}</span></div>
-      <div class="tot"><span>Total</span><span>${money(sub + ship)}</span></div>
+    const freeShip = hasSub || sub >= FREE_SHIP_MIN;   // free shipping: any subscription, or orders of $60+
+    $('#cartFoot').innerHTML = `<div style="display:flex;justify-content:space-between;color:var(--muted)" class="num"><span>Shipping</span><span>${freeShip ? 'Free' : 'Calculated at checkout'}</span></div>
+      <div class="tot"><span>${freeShip ? 'Total' : 'Subtotal'}</span><span>${money(sub)}</span></div>
       <button class="btn btn-ink" id="checkout">Checkout</button>
-      <p class="note" id="coNote">${ship ? `Add ${money(60 - sub)} more for free shipping.` : `Free shipping on every order · you save ${money(cart.reduce((a, l) => a + REG[l.size] * l.qty, 0) - sub)}`}</p>
+      <p class="note" id="coNote">${!freeShip ? `Add ${money(FREE_SHIP_MIN - sub)} more, or subscribe, for free shipping.` : (() => { const sv = cart.reduce((a, l) => a + REG[l.size] * l.qty, 0) - sub; return sv > 0.004 ? `Free shipping · you save ${money(sv)}` : 'Free shipping'; })()}</p>
       ${cart.some(l => l.sub) ? `<p class="ar-note ar-cart">By checking out with a subscription, you agree it auto-renews: you'll be charged the price shown above on the schedule you picked until you cancel. Cancel any time from your account before your next renewal.</p>` : ''}
-      <p class="ps-cart-note"><b>Free shipping.</b> Secure checkout by Shopify. Final tax at checkout.</p>`;
+      <p class="ps-cart-note"><b>Free shipping on subscriptions and orders over $${FREE_SHIP_MIN}.</b> Secure checkout by Shopify. Final tax at checkout.</p>`;
     $('#checkout').onclick = e => startCheckout(e.currentTarget);
   }
   $$('[data-cq]').forEach(b => b.onclick = () => { const i = +b.dataset.cq; cart[i].qty += +b.dataset.d; if (cart[i].qty <= 0) cart.splice(i, 1); save(); renderCart(); });
@@ -927,7 +934,7 @@ function renderProfile() {
   $('#lvlFill').style.width = nxt ? `${((t - LEVELS[lv][1]) / (nxt[1] - LEVELS[lv][1]) * 100).toFixed(1)}%` : '100%';
   $('#lvlNext').textContent = nxt ? `${nxt[1] - t} more to reach ${nxt[0]}` : 'Top level reached. Respect.';
   const nb = badgeList().filter(b => b[4]).length;
-  $('#pfQuick').innerHTML = `<span><em>Orders</em>${prof.orders.length}</span><span><em>Status</em>${isSub ? 'Subscriber' : 'Member'}</span><span><em>Shipping</em>Always free</span>`;
+  $('#pfQuick').innerHTML = `<span><em>Orders</em>${prof.orders.length}</span><span><em>Status</em>${isSub ? 'Subscriber' : 'Member'}</span><span><em>Shipping</em>${isSub ? 'Always free' : `Free over $${FREE_SHIP_MIN}`}</span>`;
   // squeeze flavors
   $('#sqFlav').innerHTML = F.map(f => `<button type="button" class="${f.id === sqFlav ? 'on' : ''}" data-sq="${f.id}" style="--fa:${f.a};--fb:${f.b}" aria-label="${f.name}"></button>`).join('');
   $('#sqPouch').innerHTML = pouchHTML(byId(sqFlav), 'idle');
@@ -1263,14 +1270,14 @@ function renderThanks() {
     return `<div class="ty-line"><span class="th" style="--t1:${f.t1};--t2:${f.t2}">${pouchHTML(f)}</span>
       <div><b>${f.id === 'variety' ? 'Variety' : f.name} · ${l.size}-pouch box${l.qty > 1 ? ` × ${l.qty}` : ''}</b>
       <small>${l.sub ? `Subscription · every ${l.cad} weeks · then ${money(renewPrice(l))} from box 2` : 'One-time purchase'}</small>${offPct(l.size) || l.sub ? `<span class="ty-tag">${offPct(l.size) ? `SAVING ${offPct(l.size)}%` : ''}${offPct(l.size) && l.sub ? ' · ' : ''}${l.sub ? `${SUB_PCT}% FROM BOX 2` : ''}</span>` : ''}</div>
-      <span class="pr">${money(linePrice(l))}<s>${money(REG[l.size] * l.qty)}</s></span></div>`; }).join('');
+      <span class="pr">${money(linePrice(l))}${was(REG[l.size] * l.qty, linePrice(l))}</span></div>`; }).join('');
   $('#tyLines').innerHTML = lines;
   const full = o.items.reduce((a, l) => a + REG[l.size] * l.qty, 0), paid = o.items.reduce((a, l) => a + linePrice(l), 0);
-  const ship = 0;   // free shipping on every order
+  const freeShip = o.items.some(l => l.sub) || paid >= FREE_SHIP_MIN;
   $('#tySum').innerHTML = `<div><span>Subtotal</span><span>${money(full)}</span></div>
     ${full - paid > 0.004 ? `<div class="save"><span>You saved</span><span>−${money(full - paid)}</span></div>` : ''}
-    <div><span>Shipping</span><span>${ship ? money(ship) : 'Free'}</span></div>
-    <div class="tot"><span>Total before tax</span><span>${money(paid + ship)}</span></div>
+    <div><span>Shipping</span><span>${freeShip ? 'Free' : 'Shown on your receipt'}</span></div>
+    <div class="tot"><span>${freeShip ? 'Total before tax' : 'Subtotal'}</span><span>${money(paid)}</span></div>
     <div><span>Tax</span><span>Shown on your receipt</span></div>`;
   $('#tyEta').textContent = fmtD(o.ship || o.eta, { weekday: 'long', month: 'short', day: 'numeric' });
   $('#tyTrack').innerHTML = STEPS.map(s => s[0]).map((t, k) => `<div class="${k === 0 ? 'on' : ''}"><i></i>${t}</div>`).join('');
@@ -1385,7 +1392,7 @@ async function startCheckout(btn) {
 // live Shopify prices → every price on the site
 function applyPrices(p) {
   if (!p) return;
-  [12, 24].forEach(n => { if (p.price[n] > 0) PRICE[n] = p.price[n]; if (p.reg && p.reg[n] > 0) REG[n] = p.reg[n]; if (p.subp[n] > 0) SUBP[n] = p.subp[n]; });
+  [12, 24].forEach(n => { if (p.price[n] > 0) PRICE[n] = p.price[n]; if (p.subp[n] > 0) SUBP[n] = p.subp[n]; });
   fillPrices(); renderPacks(); renderHomeFlavors(); renderCart();
   $$('#subTab .js-pmax').forEach(e => e.textContent = pctMax());
   const page = location.hash.slice(1) || 'home';
