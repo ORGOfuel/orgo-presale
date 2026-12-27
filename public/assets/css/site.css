@@ -2383,3 +2383,10 @@ model-viewer.mv-wait.mv-in { opacity: 1; }
   .crew-grid a:nth-child(2), .crew-grid a:nth-child(4) { translate: 0 10px; }
   .crew-grid span { font-size: .64rem; left: 6px; bottom: 6px; }
 }
+
+/* white gap between the hero and the scrolling pouch section */
+.hero + .story { margin-top: clamp(48px, 7vw, 110px); }
+@media (max-width: 820px) { .hero + .story { margin-top: 40px; } }
+/* motto now sits after "Stock up": the section above already adds space */
+.sec + .ps-motto { padding-top: clamp(8px, 2vw, 32px); }
+@media (max-width: 820px) { .sec + .ps-motto { padding-top: 24px; padding-bottom: 64px; } .sec + .ps-motto::before { display: none; } }

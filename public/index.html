@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Instrument+Sans:wdth,wght@75..100,400..700&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
-<link rel="stylesheet" href="assets/css/site.css?v=207">
+<link rel="stylesheet" href="assets/css/site.css?v=209">
 <link rel="stylesheet" href="assets/css/presale.css?v=187">
 <script>/* GLB meshes are Draco-compressed: load the decoder from jsDelivr */ self.ModelViewerElement = self.ModelViewerElement || {}; self.ModelViewerElement.dracoDecoderLocation = "https://cdn.jsdelivr.net/npm/three@0.172.0/examples/jsm/libs/draco/gltf/"; self.ModelViewerElement.minimumRenderScale = 1;</script>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
@@ -26,7 +26,9 @@
 <body>
 <!-- Shipping notice bar: delete this <div> when the holiday delay is over -->
 <div class="ship-bar" role="status"><span class="sb-long">Christmas shipping delays: orders are expected to arrive between <b>Jan 3 and Jan 12</b>. Thanks for your patience!</span><span class="sb-short">Holiday delays · arrives <b>Jan 3–12</b></span></div>
-<script>/* keep the phone menu/cart buttons below the notice bar until it scrolls away */(function(){var b=document.querySelector('.ship-bar'),r=document.documentElement,q=0;function f(){q=0;var h=b&&b.isConnected?b.offsetHeight:0;r.style.setProperty('--bar-vis',Math.max(0,h-window.scrollY)+'px');}addEventListener('scroll',function(){if(!q){q=1;requestAnimationFrame(f);}},{passive:true});addEventListener('resize',f);f();})();</script>
+<script>/* keep the phone menu/cart buttons below the notice bar until it scrolls away.
+   Only touches the buttons themselves, and only when the value changes: updating a page-wide
+   style on every scroll frame made the sticky pouch section shake on phones. */(function(){var b=document.querySelector('.ship-bar'),m=null,h=0,last=-1,q=0;function measure(){h=b&&b.isConnected?b.offsetHeight:0;}function f(){q=0;m=m||document.querySelector('.mob-left');if(!m)return;var v=Math.max(0,Math.round(h-window.scrollY));if(v!==last){last=v;m.style.setProperty('--bar-vis',v+'px');}}addEventListener('scroll',function(){if(!q&&(last!==0||window.scrollY<h)){q=1;requestAnimationFrame(f);}},{passive:true});addEventListener('resize',function(){measure();f();});document.addEventListener('DOMContentLoaded',function(){measure();f();});measure();})();</script>
 <header class="top" id="top">
   <div class="wrap">
     <div class="mob-left">
@@ -59,7 +61,7 @@
         <div class="float" id="fan">
         </div>
         <div class="hero-copy">
-          <h1 class="ps-h1">TAKE YOUR SHOT.</h1>
+          <h1 class="ps-h1">Take your shot.</h1>
           <p class="lede">Make your routine a layup. Protein, electrolytes and creatine in one liquid shot.</p>
           <div class="hero-ctas">
             <a href="#shop" class="btn btn-ink"><span>Shop now</span></a>
@@ -84,14 +86,6 @@
           </div>
         </div>
         <div class="scroll-hint"><i></i>Scroll</div>
-      </div>
-    </div>
-
-    <div class="ps-motto">
-      <div class="wrap">
-        <span class="eyebrow">Formulated for athletes | All-in-one solution</span>
-        <h2>Small Habits create Maj<span class="og og1">or</span> <span class="og og2">go</span>als.</h2>
-        <p class="lede">Pre &amp; post in one tear-open pouch. Protein, electrolytes and creatine for training, games and workouts.</p>
       </div>
     </div>
 
@@ -274,6 +268,14 @@
           </div>
           <div class="packs" id="packs"></div>
         </div>
+      </div>
+    </div>
+
+    <div class="ps-motto">
+      <div class="wrap">
+        <span class="eyebrow">Formulated for athletes | All-in-one solution</span>
+        <h2>Small Habits create Maj<span class="og og1">or</span> <span class="og og2">go</span>als.</h2>
+        <p class="lede">Pre &amp; post in one tear-open pouch. Protein, electrolytes and creatine for training, games and workouts.</p>
       </div>
     </div>
 
